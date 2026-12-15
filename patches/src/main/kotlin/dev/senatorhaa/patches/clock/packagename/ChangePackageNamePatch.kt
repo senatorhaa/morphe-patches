@@ -5,6 +5,7 @@ import app.morphe.patcher.StringFilter
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.replaceStrings
+import app.morphe.patcher.patch.stringOption
 import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.string
 import dev.senatorhaa.patches.shared.Constants.CLONE_PACKAGE_NAME
@@ -47,6 +48,13 @@ val changePackageNamePatch = patch(
         "Patch the phone and the watch app with the same signing key, or they do not sync alarms.",
 ) {
     compatibleWith(COMPATIBILITY_CLOCK_PHONE, COMPATIBILITY_CLOCK_WATCH)
+
+    val appName by stringOption(
+        key = "appName",
+        default = "",
+        title = "App name",
+        description = "Launcher name of the patched app. Leave empty for $PHONE_APP_LABEL (phone) or $WATCH_APP_LABEL (watch).",
+    )
 
     execute {
         val permissions = mutableMapOf<String, String>()
@@ -93,7 +101,8 @@ val changePackageNamePatch = patch(
             val isWatch = manifest.elements("uses-feature").any {
                 it.attribute("android:name") == "android.hardware.type.watch"
             }
-            val newLabel = if (isWatch) WATCH_APP_LABEL else PHONE_APP_LABEL
+            val newLabel = appName?.trim()?.takeIf { it.isNotEmpty() }
+                ?: if (isWatch) WATCH_APP_LABEL else PHONE_APP_LABEL
             val appLabel = manifest.elements("application").firstOrNull()?.attribute("android:label")
             if (appLabel != null) {
                 manifest.elements().forEach { element ->
