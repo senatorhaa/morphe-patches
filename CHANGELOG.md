@@ -1,3 +1,13 @@
+## [1.2.0-dev.5](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.4...v1.2.0-dev.5) (2026-12-15)
+
+### ✨ New Features
+
+* fix online city search in the renamed Clock ([cf5c8da](https://github.com/senatorhaa/morphe-patches/commit/cf5c8da77a19337f17f6bb41cebf5cb7d39c4c55))
+
+### 🐛 Bug Fixes
+
+* keep the Wear listener caller check on Play services ([4b22a63](https://github.com/senatorhaa/morphe-patches/commit/4b22a63f9e9ccc4ca0f6d0075a63341f031788b9))
+
 ## [1.2.0-dev.4](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.3...v1.2.0-dev.4) (2026-12-15)
 
 ### ✨ New Features
