@@ -119,6 +119,12 @@ gradle-app.setting
 
 # Potentially copyrighted test APK
 *.apk
+*.apks
+*.apkm
+
+# Signing keystores
+*.keystore
+*.p12
 
 # Ignore vscode config
 .vscode/
