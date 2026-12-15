@@ -10,17 +10,16 @@ plugins {
     alias(libs.plugins.animalsniffer)
 }
 
-group = "app.template"
+group = "dev.senatorhaa"
 
 patches {
-    // TODO: Update this section with your project details.
     about {
-        name = "UserXYZ Patches"
-        description = "Patches for apps I like"
-        source = "git@github.com:UserXYZ/morphe-patches.git"
-        author = "Awesome dev"
+        name = "Senator Patches"
+        description = "Patches that let Google Clock sync alarms between a phone and a non-Pixel Wear OS watch."
+        source = "git@github.com:senatorhaa/morphe-patches.git"
+        author = "Senator"
         contact = "na"
-        website = "na"
+        website = "https://github.com/senatorhaa/morphe-patches"
         license = "GPLv3"
     }
 }
