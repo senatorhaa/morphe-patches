@@ -59,6 +59,19 @@ To check, run `apksigner verify --print-certs` on both patched APKs. The `SHA-25
 
 On the phone the stock Clock stays installed and keeps its own alarms. To stop them, delete them in the stock app or disable it with `adb -s PHONE_SERIAL shell pm disable-user --user 0 com.google.android.deskclock` (undo with `pm enable`).
 
+### Build the Wear OS app from a script
+
+`scripts/build-wear-apk.sh STOCK_WATCH_APK OUTPUT_DIR` patches a Clock for Wear OS APK you already have and signs it with your keystore. It first checks that the file is exactly the tested build (6.12.195.877790408) and refuses anything else. It never downloads an APK.
+
+```
+MORPHE_CLI_JAR=path/to/morphe-desktop.jar CLOCK_KEYSTORE=path/to/clock.keystore \
+  scripts/build-wear-apk.sh watch-6.12.195.apk out
+```
+
+Use the same keystore that signs the phone app. `scripts/build-wear-apk.sh --check-update` reads the public release feed and tells you if a newer Wear OS build exists. The patches are only tested against 6.12.195.877790408, and Google renames internal classes between builds, so a newer build needs a check first.
+
+No patched Google APK is distributed from this repo.
+
 ### Known limits
 
 - The stock Clock for Wear OS does not install on a watch that is not a Pixel Watch, so there the patched app is the only Clock. On the phone, the stock and the patched Clock work side by side.
