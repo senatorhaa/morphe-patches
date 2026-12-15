@@ -13,8 +13,11 @@ import dev.senatorhaa.patches.shared.Constants.COMPATIBILITY_CLOCK_WATCH
 import dev.senatorhaa.patches.shared.Constants.ORIGINAL_PACKAGE_NAME
 import java.util.logging.Logger
 
-/** Launcher name of the patched app. */
-private const val APP_LABEL = "Clock Sync"
+/** Launcher name of the patched phone app. */
+private const val PHONE_APP_LABEL = "unClock"
+
+/** Launcher name of the patched Wear OS app. */
+private const val WATCH_APP_LABEL = "Clock Sync"
 
 /** Prefix of the permissions the Wear OS app declares. */
 private const val ORIGINAL_WEAR_PREFIX = "com.google.android.wearable.deskclock"
@@ -40,7 +43,7 @@ private fun renamedValue(value: String): String? = when {
 @Suppress("unused")
 val changePackageNamePatch = patch(
     name = "Change package name",
-    description = "Changes the package name to $CLONE_PACKAGE_NAME and the app name to $APP_LABEL, so the app installs next to the stock Clock. " +
+    description = "Changes the package name to $CLONE_PACKAGE_NAME and the app name to $PHONE_APP_LABEL (phone) or $WATCH_APP_LABEL (watch), so the app installs next to the stock Clock. " +
         "Patch the phone and the watch app with the same signing key, or they do not sync alarms.",
 ) {
     compatibleWith(COMPATIBILITY_CLOCK_PHONE, COMPATIBILITY_CLOCK_WATCH)
@@ -87,11 +90,15 @@ val changePackageNamePatch = patch(
 
             // Give the app its own launcher name, so it is easy to tell from the stock Clock.
             // Every element that used the application's label gets the new one.
+            val isWatch = manifest.elements("uses-feature").any {
+                it.attribute("android:name") == "android.hardware.type.watch"
+            }
+            val newLabel = if (isWatch) WATCH_APP_LABEL else PHONE_APP_LABEL
             val appLabel = manifest.elements("application").firstOrNull()?.attribute("android:label")
             if (appLabel != null) {
                 manifest.elements().forEach { element ->
                     if (element.attribute("android:label") == appLabel) {
-                        element.setAttribute("android:label", APP_LABEL)
+                        element.setAttribute("android:label", newLabel)
                     }
                 }
             }
