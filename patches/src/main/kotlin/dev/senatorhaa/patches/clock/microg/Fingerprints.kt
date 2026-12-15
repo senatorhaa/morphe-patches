@@ -23,3 +23,9 @@ internal object WearableClientFingerprint : Fingerprint(
     parameters = listOf(),
     filters = listOf(string("com.google.android.gms.wearable.BIND")),
 )
+
+/** The Wear listener service's check that a call comes from Play services, by its package name. */
+internal object WearableListenerCallerCheckFingerprint : Fingerprint(
+    returnType = "Z",
+    filters = listOf(string("Caller is not GooglePlayServices; caller UID: ")),
+)

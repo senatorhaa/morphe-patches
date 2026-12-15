@@ -78,9 +78,13 @@ val microGSupportPatch = bytecodePatch(
 
         // The app finds Play services by this package name in code. The watch connection stays on
         // Google Play services, because the watch is paired through it and microG-RE cannot see the watch.
-        val wearableClient = WearableClientFingerprint.method.definingClass
+        // That covers the Wear client and the Wear listener's check of who calls it.
+        val wearClasses = setOf(
+            WearableClientFingerprint.method.definingClass,
+            WearableListenerCallerCheckFingerprint.method.definingClass,
+        )
         val replaced = replaceStrings(listOf(string("com.google.android.gms"))) { method, _, _ ->
-            if (method.definingClass == wearableClient) null else MICROG_PACKAGE
+            if (method.definingClass in wearClasses) null else MICROG_PACKAGE
         }
         if (replaced == 0) throw PatchException("No Play services package name found in code")
 
