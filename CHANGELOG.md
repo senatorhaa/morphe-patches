@@ -1,3 +1,9 @@
+## [1.2.0-dev.4](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.3...v1.2.0-dev.4) (2026-12-15)
+
+### ✨ New Features
+
+* name the patched watch Clock unClock (Wear OS) ([ab0dd27](https://github.com/senatorhaa/morphe-patches/commit/ab0dd27baf470be630d8c5e0980dcc11989b3bff))
+
 ## [1.2.0-dev.3](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.2...v1.2.0-dev.3) (2026-12-15)
 
 ### ✨ New Features
