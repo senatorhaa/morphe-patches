@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/senatorhaa/morphe-patches/compare/v1.0.0...v1.1.0) (2026-12-15)
+
+### ✨ New Features
+
+* name the patched phone Clock unClock ([ce59ec9](https://github.com/senatorhaa/morphe-patches/commit/ce59ec9f5bb8b567ae3087c0202200283e5aec14))
+
 ## 1.0.0 (2026-12-15)
 
 ### ✨ New Features
