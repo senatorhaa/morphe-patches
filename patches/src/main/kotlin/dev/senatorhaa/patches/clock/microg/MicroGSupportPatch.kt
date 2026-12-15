@@ -1,7 +1,8 @@
 package dev.senatorhaa.patches.clock.microg
 
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.patch
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.replaceStrings
 import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.string
@@ -29,7 +30,7 @@ private val PERMISSION_ROUTES = mapOf(
 private val PERMISSION_ATTRIBUTES = listOf("android:name", "android:permission")
 
 @Suppress("unused")
-val microGSupportPatch = patch(
+val microGSupportPatch = bytecodePatch(
     name = "Add microG-RE support",
     description = "Makes the phone Clock use microG-RE instead of Google Play services, and tells microG-RE to " +
         "report the stock Clock's package name and signing certificate to Google. " +
@@ -69,6 +70,11 @@ val microGSupportPatch = patch(
                 setAttribute("android:value", ORIGINAL_CERT_SHA1)
             }
         }
+
+        // The app's bundled Play services library only trusts a Play services package signed by Google,
+        // so without this it treats microG-RE as missing and reports the device as offline.
+        PlayServicesSignatureCheckFingerprint.method.addInstructions(0, "const/4 v0, 0x1\nreturn v0")
+        PlayServicesAvailabilityFingerprint.method.addInstructions(0, "const/4 v0, 0x0\nreturn v0")
 
         // The app finds Play services by this package name in code.
         val replaced = replaceStrings(listOf(string("com.google.android.gms") to MICROG_PACKAGE))
