@@ -84,11 +84,11 @@ No patched Google APK is distributed from this repo.
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.1.0](https://github.com/senatorhaa/morphe-patches/releases/tag/v1.1.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**3 patches** across **2 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.2.0-dev.1](https://github.com/senatorhaa/morphe-patches/releases/tag/v1.2.0-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**4 patches** across **2 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | [**Clock**](PATCHES.md#clock-comgoogleandroiddeskclock) | 1 | `9.3 (1033234942)` | [`com.google.android.deskclock`](https://play.google.com/store/apps/details?id=com.google.android.deskclock) |
+| 1 | [**Clock**](PATCHES.md#clock-comgoogleandroiddeskclock) | 2 | `9.3 (1033234942)` | [`com.google.android.deskclock`](https://play.google.com/store/apps/details?id=com.google.android.deskclock) |
 | 2 | [**Clock (Wear OS)**](PATCHES.md#clock-wear-os-comgoogleandroiddeskclock) | 2 | `6.12.195.877790408` | [`com.google.android.deskclock`](https://play.google.com/store/apps/details?id=com.google.android.deskclock) |
 <!-- PATCHES_END -->
 

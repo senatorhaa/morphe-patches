@@ -1,3 +1,9 @@
+## [1.2.0-dev.1](https://github.com/senatorhaa/morphe-patches/compare/v1.1.0...v1.2.0-dev.1) (2026-12-15)
+
+### ✨ New Features
+
+* add microG-RE support patch for phone Clock ([3a93beb](https://github.com/senatorhaa/morphe-patches/commit/3a93beb43dfee43fde547e894bcf3b8313f8ac2f))
+
 ## [1.1.0](https://github.com/senatorhaa/morphe-patches/compare/v1.0.0...v1.1.0) (2026-12-15)
 
 ### ✨ New Features
