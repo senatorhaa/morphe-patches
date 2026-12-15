@@ -34,7 +34,7 @@ val microGSupportPatch = bytecodePatch(
     name = "Add microG-RE support",
     description = "Makes the phone Clock use microG-RE instead of Google Play services, and tells microG-RE to " +
         "report the stock Clock's package name and signing certificate to Google. " +
-        "Install microG-RE first. Does not work together with the watch's alarm sync through Play services.",
+        "The watch connection keeps using Google Play services. Install microG-RE first.",
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_CLOCK_PHONE)
@@ -76,8 +76,12 @@ val microGSupportPatch = bytecodePatch(
         PlayServicesSignatureCheckFingerprint.method.addInstructions(0, "const/4 v0, 0x1\nreturn v0")
         PlayServicesAvailabilityFingerprint.method.addInstructions(0, "const/4 v0, 0x0\nreturn v0")
 
-        // The app finds Play services by this package name in code.
-        val replaced = replaceStrings(listOf(string("com.google.android.gms") to MICROG_PACKAGE))
+        // The app finds Play services by this package name in code. The watch connection stays on
+        // Google Play services, because the watch is paired through it and microG-RE cannot see the watch.
+        val wearableClient = WearableClientFingerprint.method.definingClass
+        val replaced = replaceStrings(listOf(string("com.google.android.gms"))) { method, _, _ ->
+            if (method.definingClass == wearableClient) null else MICROG_PACKAGE
+        }
         if (replaced == 0) throw PatchException("No Play services package name found in code")
 
         Logger.getLogger("MicroGSupportPatch").info(

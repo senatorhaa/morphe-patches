@@ -16,3 +16,10 @@ internal object PlayServicesAvailabilityFingerprint : Fingerprint(
     parameters = listOf("Landroid/content/Context;", "I"),
     filters = listOf(string("com.google.android.gms.version")),
 )
+
+/** The Wear OS client's service action. Its class binds the watch connection to Play services. */
+internal object WearableClientFingerprint : Fingerprint(
+    returnType = "Ljava/lang/String;",
+    parameters = listOf(),
+    filters = listOf(string("com.google.android.gms.wearable.BIND")),
+)
