@@ -18,7 +18,7 @@ import java.util.logging.Logger
 private const val PHONE_APP_LABEL = "unClock"
 
 /** Launcher name of the patched Wear OS app. */
-private const val WATCH_APP_LABEL = "Clock Sync"
+private const val WATCH_APP_LABEL = "unClock (Wear OS)"
 
 /** Prefix of the permissions the Wear OS app declares. */
 private const val ORIGINAL_WEAR_PREFIX = "com.google.android.wearable.deskclock"
