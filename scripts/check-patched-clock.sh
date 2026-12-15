@@ -82,6 +82,10 @@ check_watch() {
   expect_count "old permissions in manifest" 0 '="com\.google\.android\.(wearable\.)?deskclock\.([A-Z_]*PERMISSION|permission\.)' manifest
   expect_count "provider URIs in code" 3 "const-string.*\"content://$NEW_RE\.provider/" code
   expect_count "old provider URIs in code" 0 "const-string.*\"content://$OLD_RE\.provider/" code
+  expect_count "Pixel Watch 2023 feature optional" 1 "^ *uses-feature-not-required: name='com\.google\.android\.feature\.PIXEL_WATCH_2023_EXPERIENCE'" badging
+  expect_count "Pixel Watch feature checks in code" 0 'const-string.*"com\.google\.android\.feature\.(PIXEL_WATCH_EXPERIENCE|PIXEL_EXPERIENCE_WATCH)"' code
+  # The stock app has 5 of these, the patch adds 3.
+  expect_count "watch feature checks in code" 8 'const-string.*"android\.hardware\.type\.watch"' code
 }
 
 same_key() {
