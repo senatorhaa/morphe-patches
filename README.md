@@ -24,8 +24,8 @@ The approach is based on [liongalahad/pixel-watch-alarm-sync](https://github.com
 |---|---|---|
 | Change package name | Phone and watch | Changes the package name to `dev.senatorhaa.clocksync`, so on the phone the app installs next to the stock Clock. |
 | Allow non-Pixel watches | Watch | Lets the app install and start on any Wear OS watch, and turns on alarm sync there. |
-
-Known issue: in the patched phone app, city search in the world clock shows "Go online for more cities".
+| Fix online city search | Phone | Sends the stock Clock's package name and certificate to the Places API, so the world clock city search works in the renamed app. |
+| Add microG-RE support (off by default) | Phone | Makes the phone Clock use microG-RE instead of Google Play services, and spoofs the stock Clock's identity. The watch connection stays on Play services. Install microG-RE first. |
 
 ### Tested with
 
