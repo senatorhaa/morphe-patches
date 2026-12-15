@@ -16,13 +16,13 @@ Click the button below, or manually add this repo url to Morphe Manager: https:/
 
 ## Clock alarm sync
 
-Google Clock only syncs alarms between a phone and a Pixel Watch. These patches make a copy of the phone Clock and of the Wear OS Clock, both with the package name `dev.senatorhaa.clocksync`. The two copies sync alarms with each other, also with a watch that is not a Pixel Watch.
+Google Clock only syncs alarms between a phone and a Pixel Watch. These patches make a copy of the phone Clock and of the Wear OS Clock, both with the package name `dev.senatorhaa.unclock`. The two copies sync alarms with each other, also with a watch that is not a Pixel Watch.
 
 The approach is based on [liongalahad/pixel-watch-alarm-sync](https://github.com/liongalahad/pixel-watch-alarm-sync) (no code was copied; the patches are written against the Morphe API).
 
 | Patch | App | What it does |
 |---|---|---|
-| Change package name | Phone and watch | Changes the package name to `dev.senatorhaa.clocksync`, so on the phone the app installs next to the stock Clock. The app is named `unClock` on the phone and `unClock (Wear OS)` on the watch. Change the name with the App name option. |
+| Change package name | Phone and watch | Changes the package name to `dev.senatorhaa.unclock`, so on the phone the app installs next to the stock Clock. The app is named `unClock` on the phone and `unClock (Wear OS)` on the watch. Change the name with the App name option. |
 | Allow non-Pixel watches | Watch | Lets the app install and start on any Wear OS watch, and turns on alarm sync there. |
 | Fix online city search | Phone | Sends the stock Clock's package name and certificate to the Places API, so the world clock city search works in the renamed app. |
 | Add microG-RE support (off by default) | Phone | Makes the phone Clock use microG-RE instead of Google Play services, and spoofs the stock Clock's identity. The watch connection stays on Play services. Install microG-RE first. |
@@ -34,7 +34,7 @@ The approach is based on [liongalahad/pixel-watch-alarm-sync](https://github.com
 - It sends microG-RE the stock Clock's package name and signing certificate (SHA-1 `38918a45...5788`), so Google sees the stock app.
 - The watch connection keeps using Google Play services, because the watch is paired through it and microG-RE cannot see the watch. Alarm sync works with the patch on.
 - Do not use it on the watch app.
-- To check that it works, run `adb logcat -s SpoofUtils` on the phone. It logs that the package name and signature of `dev.senatorhaa.clocksync` are spoofed.
+- To check that it works, run `adb logcat -s SpoofUtils` on the phone. It logs that the package name and signature of `dev.senatorhaa.unclock` are spoofed.
 
 You do not need microG-RE for the world clock city search. **Fix online city search** handles that on its own.
 
@@ -66,7 +66,7 @@ To check, run `apksigner verify --print-certs` on both patched APKs. The `SHA-25
 1. If an older patched copy of Clock with another package name or another signing key is installed, uninstall it on both devices. Android does not update an app signed with a different key, and the alarms are not moved to the new app.
 2. Phone: `adb -s PHONE_SERIAL install clock-phone-patched.apk`.
 3. Watch: Morphe Manager can patch the Wear OS Clock (it shows "For the Wear OS build") but cannot install it on a watch, so copy the patched APK to a computer and use adb. Under Developer options, turn on ADB debugging and Wireless debugging. Pair with `adb pair WATCH_IP:PAIR_PORT`, connect with `adb connect WATCH_IP:CONNECT_PORT`, then run `adb -s WATCH_SERIAL install clock-watch-patched.apk`.
-4. Open the patched Clock on both devices and allow notifications. If the watch app never asks, run `adb -s WATCH_SERIAL shell pm grant dev.senatorhaa.clocksync android.permission.POST_NOTIFICATIONS`.
+4. Open the patched Clock on both devices and allow notifications. If the watch app never asks, run `adb -s WATCH_SERIAL shell pm grant dev.senatorhaa.unclock android.permission.POST_NOTIFICATIONS`.
 5. In the patched phone Clock, open Settings > Alarms > Alarm sync, select the watch and confirm.
 
 On the phone the stock Clock stays installed and keeps its own alarms. To stop them, delete them in the stock app or disable it with `adb -s PHONE_SERIAL shell pm disable-user --user 0 com.google.android.deskclock` (undo with `pm enable`).

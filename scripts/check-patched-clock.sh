@@ -10,7 +10,7 @@
 # BUILD_TOOLS defaults to the newest build-tools in ANDROID_HOME (default ~/Library/Android/sdk).
 set -euo pipefail
 
-NEW_RE='dev\.senatorhaa\.clocksync'
+NEW_RE='dev\.senatorhaa\.unclock'
 OLD_RE='com\.google\.android\.deskclock'
 SDK=${ANDROID_HOME:-$HOME/Library/Android/sdk}
 BUILD_TOOLS=${BUILD_TOOLS:-$(ls -d "$SDK"/build-tools/*/ | sort -V | tail -1)}
