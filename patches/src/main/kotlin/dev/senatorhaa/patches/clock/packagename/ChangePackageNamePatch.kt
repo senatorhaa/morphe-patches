@@ -13,6 +13,9 @@ import dev.senatorhaa.patches.shared.Constants.COMPATIBILITY_CLOCK_WATCH
 import dev.senatorhaa.patches.shared.Constants.ORIGINAL_PACKAGE_NAME
 import java.util.logging.Logger
 
+/** Launcher name of the patched app. */
+private const val APP_LABEL = "Clock Sync"
+
 /** Prefix of the permissions the Wear OS app declares. */
 private const val ORIGINAL_WEAR_PREFIX = "com.google.android.wearable.deskclock"
 
@@ -37,7 +40,7 @@ private fun renamedValue(value: String): String? = when {
 @Suppress("unused")
 val changePackageNamePatch = patch(
     name = "Change package name",
-    description = "Changes the package name to $CLONE_PACKAGE_NAME, so the app installs next to the stock Clock. " +
+    description = "Changes the package name to $CLONE_PACKAGE_NAME and the app name to $APP_LABEL, so the app installs next to the stock Clock. " +
         "Patch the phone and the watch app with the same signing key, or they do not sync alarms.",
 ) {
     compatibleWith(COMPATIBILITY_CLOCK_PHONE, COMPATIBILITY_CLOCK_WATCH)
@@ -80,6 +83,17 @@ val changePackageNamePatch = patch(
                     renamedValue(authority)?.also { authorities[authority] = it } ?: authority
                 }
                 provider.setAttribute("android:authorities", newValue)
+            }
+
+            // Give the app its own launcher name, so it is easy to tell from the stock Clock.
+            // Every element that used the application's label gets the new one.
+            val appLabel = manifest.elements("application").firstOrNull()?.attribute("android:label")
+            if (appLabel != null) {
+                manifest.elements().forEach { element ->
+                    if (element.attribute("android:label") == appLabel) {
+                        element.setAttribute("android:label", APP_LABEL)
+                    }
+                }
             }
 
             // The phone app lists the package names of the old AOSP Clock. Only system apps may use them.
