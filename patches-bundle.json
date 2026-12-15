@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-15T22:59:18",
-  "description": "## [1.2.0-dev.2](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.1...v1.2.0-dev.2) (2026-12-15)\n\n### ✨ New Features\n\n* make the patched Clock app name an option ([f91b13f](https://github.com/senatorhaa/morphe-patches/commit/f91b13fe0c1a1b42b5f5de377eff79e06ef52933))\n\n### 🐛 Bug Fixes\n\n* bypass Play services signature check for microG-RE ([3e255fb](https://github.com/senatorhaa/morphe-patches/commit/3e255fb81a51f259db5bdefd67b5377064219849))",
-  "download_url": "https://github.com/senatorhaa/morphe-patches/releases/download/v1.2.0-dev.2/patches-1.2.0-dev.2.mpp",
+  "created_at": "2026-12-15T23:05:54",
+  "description": "## [1.2.0-dev.3](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.2...v1.2.0-dev.3) (2026-12-15)\n\n### ✨ New Features\n\n* keep the watch connection on Play services with microG-RE ([11411cd](https://github.com/senatorhaa/morphe-patches/commit/11411cd583610bb9c4641a0b2b4d18bc6bbda8d1))",
+  "download_url": "https://github.com/senatorhaa/morphe-patches/releases/download/v1.2.0-dev.3/patches-1.2.0-dev.3.mpp",
   "signature_download_url": "",
-  "version": "1.2.0-dev.2"
+  "version": "1.2.0-dev.3"
 }
