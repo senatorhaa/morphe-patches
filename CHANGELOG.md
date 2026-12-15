@@ -1,3 +1,9 @@
+## [1.2.0-dev.3](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.2...v1.2.0-dev.3) (2026-12-15)
+
+### ✨ New Features
+
+* keep the watch connection on Play services with microG-RE ([11411cd](https://github.com/senatorhaa/morphe-patches/commit/11411cd583610bb9c4641a0b2b4d18bc6bbda8d1))
+
 ## [1.2.0-dev.2](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.1...v1.2.0-dev.2) (2026-12-15)
 
 ### ✨ New Features

@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.2.0-dev.2** (`dev`) · **4 patches** across **2 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.2.0-dev.3** (`dev`) · **4 patches** across **2 apps** · back to [README](README.md)
 
 ---
 
@@ -10,7 +10,7 @@
 
 | Patch | Details |
 |---|---|
-| **Add microG-RE support** | Makes the phone Clock use microG-RE instead of Google Play services, and tells microG-RE to report the stock Clock's package name and signing certificate to Google. Install microG-RE first. Does not work together with the watch's alarm sync through Play services. |
+| **Add microG-RE support** | Makes the phone Clock use microG-RE instead of Google Play services, and tells microG-RE to report the stock Clock's package name and signing certificate to Google. The watch connection keeps using Google Play services. Install microG-RE first. |
 | **Change package name** | Changes the package name to dev.senatorhaa.clocksync and the app name to unClock (phone) or Clock Sync (watch), so the app installs next to the stock Clock. Patch the phone and the watch app with the same signing key, or they do not sync alarms.<br><sub>Options: App name</sub> |
 
 ---
