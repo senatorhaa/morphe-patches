@@ -22,15 +22,27 @@ The approach is based on [liongalahad/pixel-watch-alarm-sync](https://github.com
 
 | Patch | App | What it does |
 |---|---|---|
-| Change package name | Phone and watch | Changes the package name to `dev.senatorhaa.clocksync`, so on the phone the app installs next to the stock Clock. |
+| Change package name | Phone and watch | Changes the package name to `dev.senatorhaa.clocksync`, so on the phone the app installs next to the stock Clock. The app is named `unClock` on the phone and `unClock (Wear OS)` on the watch. Change the name with the App name option. |
 | Allow non-Pixel watches | Watch | Lets the app install and start on any Wear OS watch, and turns on alarm sync there. |
 | Fix online city search | Phone | Sends the stock Clock's package name and certificate to the Places API, so the world clock city search works in the renamed app. |
 | Add microG-RE support (off by default) | Phone | Makes the phone Clock use microG-RE instead of Google Play services, and spoofs the stock Clock's identity. The watch connection stays on Play services. Install microG-RE first. |
+
+### microG-RE (optional, phone only)
+
+**Add microG-RE support** is for a phone that uses microG-RE ([MorpheApp/MicroG-RE](https://github.com/MorpheApp/MicroG-RE) or ReVanced GmsCore) instead of Google Play services. It is off by default. Install microG-RE first.
+
+- It sends microG-RE the stock Clock's package name and signing certificate (SHA-1 `38918a45...5788`), so Google sees the stock app.
+- The watch connection keeps using Google Play services, because the watch is paired through it and microG-RE cannot see the watch. Alarm sync works with the patch on.
+- Do not use it on the watch app.
+- To check that it works, run `adb logcat -s SpoofUtils` on the phone. It logs that the package name and signature of `dev.senatorhaa.clocksync` are spoofed.
+
+You do not need microG-RE for the world clock city search. **Fix online city search** handles that on its own.
 
 ### Tested with
 
 - Phone: Pixel 10 Pro XL, Clock `9.3 (1033234942)` (version code 76133281), the APKM bundle from APKMirror.
 - Watch: OnePlus Watch 4 (Wear OS 6), Clock for Wear OS `6.12.195.877790408` (version code 60326770, armeabi-v7a APK).
+- Both apps patched with Morphe Manager (one keystore) and installed with adb.
 
 The phone app requires Pixel phone features, so the patched phone app only installs on Pixel phones.
 
@@ -51,9 +63,9 @@ To check, run `apksigner verify --print-certs` on both patched APKs. The `SHA-25
 
 ### Install
 
-1. If an older patched copy of Clock with another package name is installed, uninstall it on both devices. Its alarms are not moved to the new app.
+1. If an older patched copy of Clock with another package name or another signing key is installed, uninstall it on both devices. Android does not update an app signed with a different key, and the alarms are not moved to the new app.
 2. Phone: `adb -s PHONE_SERIAL install clock-phone-patched.apk`.
-3. Watch: under Developer options, turn on ADB debugging and Wireless debugging. Pair with `adb pair WATCH_IP:PAIR_PORT`, connect with `adb connect WATCH_IP:CONNECT_PORT`, then run `adb -s WATCH_SERIAL install clock-watch-patched.apk`.
+3. Watch: Morphe Manager can patch the Wear OS Clock (it shows "For the Wear OS build") but cannot install it on a watch, so copy the patched APK to a computer and use adb. Under Developer options, turn on ADB debugging and Wireless debugging. Pair with `adb pair WATCH_IP:PAIR_PORT`, connect with `adb connect WATCH_IP:CONNECT_PORT`, then run `adb -s WATCH_SERIAL install clock-watch-patched.apk`.
 4. Open the patched Clock on both devices and allow notifications. If the watch app never asks, run `adb -s WATCH_SERIAL shell pm grant dev.senatorhaa.clocksync android.permission.POST_NOTIFICATIONS`.
 5. In the patched phone Clock, open Settings > Alarms > Alarm sync, select the watch and confirm.
 
