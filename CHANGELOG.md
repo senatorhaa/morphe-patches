@@ -1,3 +1,13 @@
+## [1.2.0-dev.2](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.1...v1.2.0-dev.2) (2026-12-15)
+
+### ✨ New Features
+
+* make the patched Clock app name an option ([f91b13f](https://github.com/senatorhaa/morphe-patches/commit/f91b13fe0c1a1b42b5f5de377eff79e06ef52933))
+
+### 🐛 Bug Fixes
+
+* bypass Play services signature check for microG-RE ([3e255fb](https://github.com/senatorhaa/morphe-patches/commit/3e255fb81a51f259db5bdefd67b5377064219849))
+
 ## [1.2.0-dev.1](https://github.com/senatorhaa/morphe-patches/compare/v1.1.0...v1.2.0-dev.1) (2026-12-15)
 
 ### ✨ New Features
