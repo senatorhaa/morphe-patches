@@ -26,6 +26,7 @@ public final class OpenMeteoWeather {
     }
 
     static final String BASE_URL = "https://api.open-meteo.com/v1/forecast";
+    static final String USER_AGENT = "unClock weather";
     static final int CONNECT_TIMEOUT_MILLIS = 5_000;
     static final int READ_TIMEOUT_MILLIS = 10_000;
 
@@ -121,6 +122,7 @@ public final class OpenMeteoWeather {
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
         connection.setConnectTimeout(CONNECT_TIMEOUT_MILLIS);
         connection.setReadTimeout(READ_TIMEOUT_MILLIS);
+        connection.setRequestProperty("User-Agent", USER_AGENT);
         try {
             int code = connection.getResponseCode();
             InputStream stream = code < 400 ? connection.getInputStream() : connection.getErrorStream();

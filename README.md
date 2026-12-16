@@ -45,7 +45,7 @@ Google Weather only answers the stock Clock, so the renamed app shows no weather
 
 - Leave the patch out to get an app without any weather code. With the patch, turn weather off under Settings > Clock > Weather from Open-Meteo. The app reads the setting when it starts, so close and reopen it after a change.
 - City weather needs no permission. For the local weather, tap the weather line on the Clock tab and allow the approximate location. The app uses the last location Android already knows and never asks for a new fix.
-- The app sends Open-Meteo the coordinates of your cities and, with the permission, your approximate location, rounded to about 1 km. Nothing else, and no key.
+- The app sends Open-Meteo the coordinates of your cities and, with the permission, your approximate location, rounded to about 1 km, plus what any HTTPS request carries, such as your IP address. It sends no key and no account or device ID.
 - Data is cached for 30 minutes. Without a network the app keeps the last weather it had.
 - Weather data by Open-Meteo.com, under CC BY 4.0.
 - To check that it works, run `adb logcat -s UnclockWeather`. Each load logs a line like `Open-Meteo weather for 3 of 3 places`.
