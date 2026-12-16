@@ -4,6 +4,7 @@
 # Usage:
 #   scripts/check-patched-clock.sh phone PATCHED_PHONE.apk
 #   scripts/check-patched-clock.sh watch PATCHED_WATCH.apk
+#   scripts/check-patched-clock.sh weather PATCHED_PHONE.apk
 #   scripts/check-patched-clock.sh same-key PATCHED_PHONE.apk PATCHED_WATCH.apk
 #
 # Needs java and the Android SDK build-tools (aapt2, dexdump, lib/apksigner.jar).
@@ -88,6 +89,12 @@ check_watch() {
   expect_count "watch feature checks in code" 8 'const-string.*"android\.hardware\.type\.watch"' code
 }
 
+check_weather() {
+  read_apk "$1"
+  local ext='Ldev/senatorhaa/extension/clock/weather/'
+  expect_count "weather extension merged" 1 "Class descriptor  : '${ext}WmoCodes;'" code
+}
+
 same_key() {
   local phone watch
   apksigner verify --print-certs "$1" > "$work/phone-certs" 2>&1 || true
@@ -103,7 +110,8 @@ same_key() {
 case "${1:-}" in
   phone) check_phone "$2" ;;
   watch) check_watch "$2" ;;
+  weather) check_weather "$2" ;;
   same-key) same_key "$2" "$3" ;;
-  *) sed -n '2,10p' "$0"; exit 2 ;;
+  *) sed -n '2,11p' "$0"; exit 2 ;;
 esac
 exit "$failed"
