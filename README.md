@@ -25,6 +25,7 @@ The approach is based on [liongalahad/pixel-watch-alarm-sync](https://github.com
 | Change package name | Phone and watch | Changes the package name to `dev.senatorhaa.unclock`, so on the phone the app installs next to the stock Clock. The app is named `unClock` on the phone and `unClock (Wear OS)` on the watch. Change the name with the App name option. |
 | Allow non-Pixel watches | Watch | Lets the app install and start on any Wear OS watch, and turns on alarm sync there. |
 | Fix online city search | Phone | Sends the stock Clock's package name and certificate to the Places API, so the world clock city search works in the renamed app. |
+| Open-Meteo weather | Phone | Shows weather from Open-Meteo.com in the Clock tab and the world clock. The renamed app gets no weather from Google Weather. Adds a switch under Settings > Clock. |
 | Add microG-RE support (off by default) | Phone | Makes the phone Clock use microG-RE instead of Google Play services, and spoofs the stock Clock's identity. The watch connection stays on Play services. Install microG-RE first. |
 
 ### microG-RE (optional, phone only)
@@ -37,6 +38,17 @@ The approach is based on [liongalahad/pixel-watch-alarm-sync](https://github.com
 - To check that it works, run `adb logcat -s SpoofUtils` on the phone. It logs that the package name and signature of `dev.senatorhaa.unclock` are spoofed.
 
 You do not need microG-RE for the world clock city search. **Fix online city search** handles that on its own.
+
+### Weather (Open-Meteo)
+
+Google Weather only answers the stock Clock, so the renamed app shows no weather. **Open-Meteo weather** gets it from [Open-Meteo](https://open-meteo.com) instead and shows it in the same places: the local weather on the Clock tab and the weather of each city in the world clock.
+
+- Leave the patch out to get an app without any weather code. With the patch, turn weather off under Settings > Clock > Weather from Open-Meteo. The app reads the setting when it starts, so close and reopen it after a change.
+- City weather needs no permission. For the local weather, tap the weather line on the Clock tab and allow the approximate location. The app uses the last location Android already knows and never asks for a new fix.
+- The app sends Open-Meteo the coordinates of your cities and, with the permission, your approximate location, rounded to about 1 km. Nothing else, and no key.
+- Data is cached for 30 minutes. Without a network the app keeps the last weather it had.
+- Weather data by Open-Meteo.com, under CC BY 4.0.
+- To check that it works, run `adb logcat -s UnclockWeather`. Each load logs a line like `Open-Meteo weather for 3 of 3 places`.
 
 ### Tested with
 
@@ -86,6 +98,7 @@ No patched Google APK is distributed from this repo.
 
 ### Known limits
 
+- Weather shows the current temperature, today's high and low, and an icon. Tapping a city's weather does not open a forecast.
 - The stock Clock for Wear OS does not install on a watch that is not a Pixel Watch, so there the patched app is the only Clock. On the phone, the stock and the patched Clock work side by side.
 - Some names in the apps still use the stock package name. The scripts this approach is based on left them the same way:
   - On the watch, the `taskAffinity` of the launcher activities (`com.google.android.deskclock.*_LAUNCHER`).
