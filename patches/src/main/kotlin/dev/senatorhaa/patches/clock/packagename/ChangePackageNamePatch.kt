@@ -5,6 +5,7 @@ import app.morphe.patcher.StringFilter
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.replaceStrings
+import app.morphe.patcher.patch.stringOption
 import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.string
 import dev.senatorhaa.patches.shared.Constants.CLONE_PACKAGE_NAME
@@ -14,10 +15,10 @@ import dev.senatorhaa.patches.shared.Constants.ORIGINAL_PACKAGE_NAME
 import java.util.logging.Logger
 
 /** Launcher name of the patched phone app. */
-private const val PHONE_APP_LABEL = "unClock"
+private const val PHONE_APP_LABEL = "Clock"
 
 /** Launcher name of the patched Wear OS app. */
-private const val WATCH_APP_LABEL = "Clock Sync"
+private const val WATCH_APP_LABEL = "Clock (Wear OS)"
 
 /** Prefix of the permissions the Wear OS app declares. */
 private const val ORIGINAL_WEAR_PREFIX = "com.google.android.wearable.deskclock"
@@ -32,11 +33,11 @@ private val PERMISSION_ATTRIBUTES = listOf("android:permission", "android:readPe
  * The new name of a permission or provider authority of the app, or null if [value] is not one of its names.
  * The mapping is fixed so the phone and the watch app always get the same names.
  */
-private fun renamedValue(value: String): String? = when {
+private fun renamedValue(value: String, newPackage: String): String? = when {
     value.startsWith("$ORIGINAL_PACKAGE_NAME.") ->
-        CLONE_PACKAGE_NAME + value.removePrefix(ORIGINAL_PACKAGE_NAME)
+        newPackage + value.removePrefix(ORIGINAL_PACKAGE_NAME)
     value.startsWith("$ORIGINAL_WEAR_PREFIX.") ->
-        "$CLONE_PACKAGE_NAME.wear" + value.removePrefix(ORIGINAL_WEAR_PREFIX)
+        "$newPackage.wear" + value.removePrefix(ORIGINAL_WEAR_PREFIX)
     else -> null
 }
 
@@ -48,7 +49,26 @@ val changePackageNamePatch = patch(
 ) {
     compatibleWith(COMPATIBILITY_CLOCK_PHONE, COMPATIBILITY_CLOCK_WATCH)
 
+    // The Morphe Manager reads this exact key to label the patch as a clone.
+    val packageName by stringOption(
+        key = "packageName",
+        default = CLONE_PACKAGE_NAME,
+        title = "Package name",
+        description = "Package name of the patched app. Use the same name on the phone and the watch, or they do not sync alarms.",
+    )
+
+    val appName by stringOption(
+        key = "appName",
+        default = "",
+        title = "App name",
+        description = "Launcher name of the patched app. Leave empty for $PHONE_APP_LABEL (phone) or $WATCH_APP_LABEL (watch).",
+    )
+
     execute {
+        val newPackage = packageName?.trim()?.takeIf { it.isNotEmpty() } ?: CLONE_PACKAGE_NAME
+        if (newPackage == ORIGINAL_PACKAGE_NAME) {
+            throw PatchException("Package name must differ from $ORIGINAL_PACKAGE_NAME")
+        }
         val permissions = mutableMapOf<String, String>()
         val authorities = mutableMapOf<String, String>()
 
@@ -58,13 +78,13 @@ val changePackageNamePatch = patch(
             if (packageName != ORIGINAL_PACKAGE_NAME) {
                 throw PatchException("Expected package $ORIGINAL_PACKAGE_NAME, found $packageName")
             }
-            root.setAttribute("package", CLONE_PACKAGE_NAME)
+            root.setAttribute("package", newPackage)
 
             // Android refuses to install an app that declares a permission or a provider authority
             // the stock Clock already declares, so rename the app's own ones.
             manifest.elements("permission").forEach { permission ->
                 val name = permission.attribute("android:name") ?: return@forEach
-                val newName = renamedValue(name) ?: return@forEach
+                val newName = renamedValue(name, newPackage) ?: return@forEach
                 permission.setAttribute("android:name", newName)
                 permissions[name] = newName
             }
@@ -83,7 +103,7 @@ val changePackageNamePatch = patch(
             manifest.elements("provider").forEach { provider ->
                 val value = provider.attribute("android:authorities") ?: return@forEach
                 val newValue = value.split(';').joinToString(";") { authority ->
-                    renamedValue(authority)?.also { authorities[authority] = it } ?: authority
+                    renamedValue(authority, newPackage)?.also { authorities[authority] = it } ?: authority
                 }
                 provider.setAttribute("android:authorities", newValue)
             }
@@ -93,7 +113,8 @@ val changePackageNamePatch = patch(
             val isWatch = manifest.elements("uses-feature").any {
                 it.attribute("android:name") == "android.hardware.type.watch"
             }
-            val newLabel = if (isWatch) WATCH_APP_LABEL else PHONE_APP_LABEL
+            val newLabel = appName?.trim()?.takeIf { it.isNotEmpty() }
+                ?: if (isWatch) WATCH_APP_LABEL else PHONE_APP_LABEL
             val appLabel = manifest.elements("application").firstOrNull()?.attribute("android:label")
             if (appLabel != null) {
                 manifest.elements().forEach { element ->

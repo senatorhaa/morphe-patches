@@ -14,7 +14,7 @@ object Constants {
      * Package name of the patched apps. The phone and the watch app must use the same name and the
      * same signing key, because the Wear OS Data Layer only connects apps that match in both.
      */
-    const val CLONE_PACKAGE_NAME = "dev.senatorhaa.clocksync"
+    const val CLONE_PACKAGE_NAME = "dev.senatorhaa.unclock"
 
     val COMPATIBILITY_CLOCK_PHONE = Compatibility(
         name = "Clock",

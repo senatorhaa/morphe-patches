@@ -68,7 +68,7 @@ mkdir -p "$outdir"
 out="$outdir/Clock-Watch.apk"
 rm -f "$out"
 args=(patch --keystore "$CLOCK_KEYSTORE" --keystore-entry-alias "${CLOCK_KEY_ALIAS:-Morphe}"
-  --patches "$patches" --exclusive -e "Change package name" -e "Allow non-Pixel watches"
+  --patches "$patches" --exclusive -e "Change package name" -e "Allow non-Pixel watches" -e "Remove telemetry"
   -o "$out")
 if [ -n "${CLOCK_KEY_PASSWORD_FILE:-}" ]; then
   pw=$(cat "$CLOCK_KEY_PASSWORD_FILE")

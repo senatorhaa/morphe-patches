@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-15T22:10:51",
-  "description": "## [1.1.0](https://github.com/senatorhaa/morphe-patches/compare/v1.0.0...v1.1.0) (2026-12-15)\n\n### ✨ New Features\n\n* name the patched phone Clock unClock ([ce59ec9](https://github.com/senatorhaa/morphe-patches/commit/ce59ec9f5bb8b567ae3087c0202200283e5aec14))",
-  "download_url": "https://github.com/senatorhaa/morphe-patches/releases/download/v1.1.0/patches-1.1.0.mpp",
+  "created_at": "2026-12-16T10:58:21",
+  "description": "## [1.2.0-dev.11](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.10...v1.2.0-dev.11) (2026-12-16)\n\n### ✨ New Features\n\n* remove telemetry from the Wear OS Clock ([3f1a76e](https://github.com/senatorhaa/morphe-patches/commit/3f1a76e870fc8ee5dc9c38394d71664a6d651e82))\n\n### 🐛 Bug Fixes\n\n* build the watch APK with Remove telemetry ([231335e](https://github.com/senatorhaa/morphe-patches/commit/231335eb85d01ac5e7bae35b43545d11e99a8e6b))",
+  "download_url": "https://github.com/senatorhaa/morphe-patches/releases/download/v1.2.0-dev.11/patches-1.2.0-dev.11.mpp",
   "signature_download_url": "",
-  "version": "1.1.0"
+  "version": "1.2.0-dev.11"
 }
