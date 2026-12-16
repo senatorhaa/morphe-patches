@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.2.0-dev.7",
+  "version": "1.2.0-dev.8",
   "patches": [
     {
       "name": "Add microG-RE support",
@@ -69,7 +69,7 @@
     },
     {
       "name": "Change package name",
-      "description": "Changes the package name to dev.senatorhaa.unclock and the app name to unClock (phone) or unClock (Wear OS) (watch), so the app installs next to the stock Clock. Patch the phone and the watch app with the same signing key, or they do not sync alarms.",
+      "description": "Changes the package name to dev.senatorhaa.unclock and the app name to Clock (phone) or Clock (Wear OS) (watch), so the app installs next to the stock Clock. Patch the phone and the watch app with the same signing key, or they do not sync alarms.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -125,7 +125,7 @@
         {
           "key": "appName",
           "title": "App name",
-          "description": "Launcher name of the patched app. Leave empty for unClock (phone) or unClock (Wear OS) (watch).",
+          "description": "Launcher name of the patched app. Leave empty for Clock (phone) or Clock (Wear OS) (watch).",
           "required": false,
           "type": "kotlin.String",
           "default": "",

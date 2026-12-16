@@ -1,3 +1,9 @@
+## [1.2.0-dev.8](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.7...v1.2.0-dev.8) (2026-12-16)
+
+### ✨ New Features
+
+* name the patched apps Clock and Clock (Wear OS) by default ([71f6aba](https://github.com/senatorhaa/morphe-patches/commit/71f6aba70c6141e882e72e37932474462a002f4a))
+
 ## [1.2.0-dev.7](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.6...v1.2.0-dev.7) (2026-12-16)
 
 ### ✨ New Features
