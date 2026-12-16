@@ -101,10 +101,6 @@ public final class WeatherHooks {
         return new Intent().setClassName(context.getPackageName(), LocationPermissionActivity.class.getName());
     }
 
-    static Context appContext() {
-        return appContext;
-    }
-
     private static Object load(Context context, Object loader) throws Exception {
         Map<String, Coordinate> places = new LinkedHashMap<>();
         for (Object city : WeatherBridge.cities(loader)) {
