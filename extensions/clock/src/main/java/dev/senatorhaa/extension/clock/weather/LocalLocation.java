@@ -1,6 +1,7 @@
 package dev.senatorhaa.extension.clock.weather;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.location.Location;
@@ -15,7 +16,8 @@ final class LocalLocation {
                 == PackageManager.PERMISSION_GRANTED;
     }
 
-    /** The newest last known location of any provider, or null. */
+    /** The newest last known location of any provider, or null. The patch adds the permission to the Clock's manifest. */
+    @SuppressLint("MissingPermission")
     static Coordinate lastKnown(Context context) {
         if (!isPermitted(context)) return null;
         LocationManager manager = context.getSystemService(LocationManager.class);
