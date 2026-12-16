@@ -15,10 +15,10 @@ import dev.senatorhaa.patches.shared.Constants.ORIGINAL_PACKAGE_NAME
 import java.util.logging.Logger
 
 /** Launcher name of the patched phone app. */
-private const val PHONE_APP_LABEL = "unClock"
+private const val PHONE_APP_LABEL = "Clock"
 
 /** Launcher name of the patched Wear OS app. */
-private const val WATCH_APP_LABEL = "unClock (Wear OS)"
+private const val WATCH_APP_LABEL = "Clock (Wear OS)"
 
 /** Prefix of the permissions the Wear OS app declares. */
 private const val ORIGINAL_WEAR_PREFIX = "com.google.android.wearable.deskclock"

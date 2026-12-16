@@ -22,7 +22,7 @@ The approach is based on [liongalahad/pixel-watch-alarm-sync](https://github.com
 
 | Patch | App | What it does |
 |---|---|---|
-| Change package name | Phone and watch | Changes the package name to `dev.senatorhaa.unclock`, so on the phone the app installs next to the stock Clock. The app is named `unClock` on the phone and `unClock (Wear OS)` on the watch. Change the name with the App name option. |
+| Change package name | Phone and watch | Changes the package name to `dev.senatorhaa.unclock`, so on the phone the app installs next to the stock Clock. The app is named `Clock` on the phone and `Clock (Wear OS)` on the watch. Change the name with the App name option. |
 | Allow non-Pixel watches | Watch | Lets the app install and start on any Wear OS watch, and turns on alarm sync there. |
 | Fix online city search | Phone | Sends the stock Clock's package name and certificate to the Places API, so the world clock city search works in the renamed app. |
 | Open-Meteo weather | Phone | Shows weather from Open-Meteo.com in the Clock tab and the world clock. The renamed app gets no weather from Google Weather. Adds a switch under Settings > Clock. |
