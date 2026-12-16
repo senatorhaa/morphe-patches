@@ -6,6 +6,7 @@
 #   scripts/check-patched-clock.sh watch PATCHED_WATCH.apk
 #   scripts/check-patched-clock.sh weather PATCHED_PHONE.apk [OPENWEATHERMAP_KEY]
 #   scripts/check-patched-clock.sh telemetry PATCHED_PHONE.apk
+#   scripts/check-patched-clock.sh watch-telemetry PATCHED_WATCH.apk
 #   scripts/check-patched-clock.sh same-key PATCHED_PHONE.apk PATCHED_WATCH.apk
 #
 # Needs java and the Android SDK build-tools (aapt2, dexdump, lib/apksigner.jar).
@@ -125,15 +126,20 @@ first_insns() {
 
 first_insn() { LC_ALL=C awk -F'\t' -v h="$1" '$1 == h {print $2; exit}' "$work/first"; }
 
-# The obfuscated names change per build, so the hooked methods are found the way the patch finds them.
-check_telemetry() {
-  read_apk "$1"
-  first_insns
-  local funnel tracker cls crash install name super caller
+check_clearcut_funnel() {
+  local funnel
   funnel=$(method_headers 'const-string.*"resolveComplianceData should not be invoked more than once per log[.]"')
   expect "Clearcut funnel found" 1 "$(printf '%s' "$funnel" | grep -c .)"
   expect "Clearcut funnel returns success" 1 \
     "$(first_insn "$funnel" | grep -c '^sget-object v0, Lcom/google/android/gms/common/api/Status;')"
+}
+
+# The obfuscated names change per build, so the hooked methods are found the way the patch finds them.
+check_telemetry() {
+  read_apk "$1"
+  first_insns
+  local tracker cls crash install name super caller
+  check_clearcut_funnel
 
   tracker=$(method_headers 'const-string.*"usageReportingClient"')
   cls=${tracker%%.<init>:*}
@@ -155,6 +161,38 @@ check_telemetry() {
   expect "Primes start returns at once" "return-void" "$(first_insn "$caller")"
 }
 
+check_watch_telemetry() {
+  read_apk "$1"
+  first_insns
+  local logger impls dropped api calls
+  check_clearcut_funnel
+
+  # The lateinit getters of the clearcutEventLogger property return the event logger interface.
+  logger=$(method_headers 'const-string.*"clearcutEventLogger"' | sed -n 's/^.*:[(][)]\(L[^;]*;\)$/\1/p' | sort -u)
+  expect "event logger interface found" 1 "$(printf '%s' "$logger" | grep -c .)"
+  # Classes, not interfaces, that implement it.
+  impls=$(LC_ALL=C awk -v t="'$logger'" '/Class descriptor/ {c = $4; i = 0} /^  Access flags/ {itf = /INTERFACE/}
+    /^  Interfaces/ {i = 1; next} /^  Static fields/ {i = 0}
+    i && !itf && $3 == t {gsub(/^.L|;.$/, "", c); gsub("/", ".", c); print c}' "$work/code")
+  dropped=$(printf '%s\n' "$impls" | while read -r cls; do
+    [ -n "$cls" ] && LC_ALL=C awk -F'\t' -v c="$cls." '$2 == "return-void" && index($1, c) == 1 &&
+      substr($1, length(c) + 1) ~ /^[^.:]+:[(]L[^;]*;[)]V$/' "$work/first" | head -1
+  done | grep -c . || true)
+  expect "event logger implementations found" 1 "$([ -n "$impls" ] && echo 1 || echo 0)"
+  expect "every event logger drops events" "$(printf '%s' "$impls" | grep -c .)" "$dropped"
+
+  api=$(method_headers 'const-string.*"Primes failed to initialize"')
+  expect "PrimesApiImpl constructor found" 1 "$(printf '%s' "$api" | grep -c '[.]<init>:')"
+  api=${api%%.<init>:*}
+  calls=$(LC_ALL=C awk -F'\t' -v c="$api." 'index($1, c) == 1 && $1 !~ /[.]<(cl)?init>:/' "$work/first")
+  expect "PrimesApiImpl calls found" 1 "$([ -n "$calls" ] && echo 1 || echo 0)"
+  expect "every PrimesApiImpl call returns at once" 0 "$(printf '%s\n' "$calls" | grep -vc $'\treturn-void$' || true)"
+  # The constructor must return before it starts the metric services.
+  expect "PrimesApiImpl constructor returns before the metric services" "return-void" \
+    "$(LC_ALL=C awk -v h="$api.<init>:" '/\|\[[0-9a-f]+\] / {in_m = index($0, "] " h) > 0}
+      in_m && /return-void|Ljava\/util\/Set;[.]iterator/ {print ($0 ~ /return-void/ ? "return-void" : "Set.iterator"); exit}' "$work/code")"
+}
+
 same_key() {
   local phone watch
   apksigner verify --print-certs "$1" > "$work/phone-certs" 2>&1 || true
@@ -172,7 +210,8 @@ case "${1:-}" in
   watch) check_watch "$2" ;;
   weather) check_weather "$2" "${3:-}" ;;
   telemetry) check_telemetry "$2" ;;
+  watch-telemetry) check_watch_telemetry "$2" ;;
   same-key) same_key "$2" "$3" ;;
-  *) sed -n '2,12p' "$0"; exit 2 ;;
+  *) sed -n '2,13p' "$0"; exit 2 ;;
 esac
 exit "$failed"
