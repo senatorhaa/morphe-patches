@@ -26,6 +26,7 @@ The approach is based on [liongalahad/pixel-watch-alarm-sync](https://github.com
 | Allow non-Pixel watches | Watch | Lets the app install and start on any Wear OS watch, and turns on alarm sync there. |
 | Fix online city search | Phone | Sends the stock Clock's package name and certificate to the Places API, so the world clock city search works in the renamed app. |
 | Open-Meteo weather | Phone | Shows weather from Open-Meteo.com in the Clock tab and the world clock. The renamed app gets no weather from Google Weather. Adds a switch under Settings > Clock. |
+| Remove telemetry | Phone | Stops the app from recording usage events and Primes performance metrics, and from sending Clearcut logs to Google. |
 | Add microG-RE support (off by default) | Phone | Makes the phone Clock use microG-RE instead of Google Play services, and spoofs the stock Clock's identity. The watch connection stays on Play services. Install microG-RE first. |
 
 ### microG-RE (optional, phone only)
@@ -49,6 +50,16 @@ Google Weather only answers the stock Clock, so the renamed app shows no weather
 - Data is cached for 30 minutes. Without a network the app keeps the last weather it had.
 - Weather data by Open-Meteo.com, under CC BY 4.0.
 - To check that it works, run `adb logcat -s UnclockWeather`. Each load logs a line like `Open-Meteo weather for 3 of 3 places`.
+
+### Telemetry
+
+**Remove telemetry** turns off what the phone Clock logs for Google:
+
+- Usage events, such as alarm, timer and settings actions, are dropped before they are built.
+- Primes, Google's performance library, does not start, so it records no startup, memory, battery, jank, crash or app exit metrics.
+- Any Clearcut log that still comes from a bundled library, such as the push notification client, ends without reaching Play services.
+
+It leaves alone what needs the network to work or that you start yourself: the city search, the time zone lookup, weather, Help & feedback, and the push notification and flag sync clients. The Wear OS app logs in a different way and is not covered.
 
 ### Tested with
 
