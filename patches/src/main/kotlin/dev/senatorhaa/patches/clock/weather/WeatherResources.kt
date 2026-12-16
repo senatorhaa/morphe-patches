@@ -19,7 +19,7 @@ internal fun addLocationPermission() {
 }
 
 /** A switch under Settings > Clock, after the temperature unit, copied from the "display seconds" switch. */
-internal fun addWeatherSwitch() {
+internal fun addWeatherSwitch(provider: String) {
     resourceXml("res/xml/settings.xml").use { settings ->
         val anchor = settings.elementByAttributeOrNull("android:key", "temperature_units")
             ?: throw PatchException("No temperature_units preference in the settings XML")
@@ -28,8 +28,8 @@ internal fun addWeatherSwitch() {
         val parent = anchor.parent ?: throw PatchException("temperature_units has no parent")
         parent.insertCopy(anchor.index + 1, template).apply {
             setAttribute("android:key", SETTINGS_KEY)
-            setAttribute("android:title", "Weather from Open-Meteo")
-            setAttribute("android:summary", "Shows weather from Open-Meteo.com. Restart the app after a change.")
+            setAttribute("android:title", "Weather from $provider")
+            setAttribute("android:summary", "Shows weather from $provider. Restart the app after a change.")
             setAttribute("android:defaultValue", "true")
             removeAttribute("android:dependency")
         }

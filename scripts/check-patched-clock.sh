@@ -4,7 +4,7 @@
 # Usage:
 #   scripts/check-patched-clock.sh phone PATCHED_PHONE.apk
 #   scripts/check-patched-clock.sh watch PATCHED_WATCH.apk
-#   scripts/check-patched-clock.sh weather PATCHED_PHONE.apk
+#   scripts/check-patched-clock.sh weather PATCHED_PHONE.apk [OPENWEATHERMAP_KEY]
 #   scripts/check-patched-clock.sh telemetry PATCHED_PHONE.apk
 #   scripts/check-patched-clock.sh same-key PATCHED_PHONE.apk PATCHED_WATCH.apk
 #
@@ -106,6 +106,9 @@ check_weather() {
   expect_count "in-app weather switch" 1 '"unclock_open_meteo_weather"' settings
   expect_count "weather hook optInIntent" 1 "invoke-static.*${ext}WeatherHooks;\.optInIntent:" code
   expect_count "location permission activity" 1 '="dev\.senatorhaa\.extension\.clock\.weather\.LocationPermissionActivity"' manifest
+  if [ -n "${2:-}" ]; then
+    expect_count "OpenWeatherMap key in the bridge" 1 "const-string v0, \"$2\"" code
+  fi
 }
 
 # method_headers REGEX: the dexdump header ("cls.name:sig") of each method with an instruction matching REGEX.
@@ -167,7 +170,7 @@ same_key() {
 case "${1:-}" in
   phone) check_phone "$2" ;;
   watch) check_watch "$2" ;;
-  weather) check_weather "$2" ;;
+  weather) check_weather "$2" "${3:-}" ;;
   telemetry) check_telemetry "$2" ;;
   same-key) same_key "$2" "$3" ;;
   *) sed -n '2,12p' "$0"; exit 2 ;;

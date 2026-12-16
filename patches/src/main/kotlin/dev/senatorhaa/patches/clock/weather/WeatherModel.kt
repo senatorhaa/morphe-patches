@@ -164,12 +164,17 @@ internal fun findWeatherModel(): WeatherModel {
 }
 
 /** Replaces every WeatherBridge stub with code for this Clock build. */
-internal fun writeWeatherBridge(m: WeatherModel) {
+internal fun writeWeatherBridge(m: WeatherModel, openWeatherMapKey: String) {
     requireMethod(J_INSTANT, "ofEpochMilli", listOf("J"), J_INSTANT)
     requireMethod(J_INSTANT, "atZone", listOf(J_ZONE_ID), J_ZONED_DATE_TIME)
     requireMethod(J_ZONE_OFFSET, "ofTotalSeconds", listOf("I"), J_ZONE_OFFSET)
 
     val bodies = mapOf(
+        // The key is checked by the caller to hold no quote or backslash, so it is safe in a smali string.
+        "openWeatherMapKey" to """
+            const-string v0, "$openWeatherMapKey"
+            return-object v0
+        """,
         "context" to """
             check-cast p0, ${m.loaderClass}
             iget-object v0, p0, ${m.daoField}
