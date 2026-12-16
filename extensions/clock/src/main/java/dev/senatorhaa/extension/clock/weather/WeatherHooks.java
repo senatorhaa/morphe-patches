@@ -134,8 +134,7 @@ public final class WeatherHooks {
                     time(f.sunriseEpochSeconds, f.utcOffsetSeconds),
                     time(f.sunsetEpochSeconds, f.utcOffsetSeconds),
                     now));
-            Log.i(TAG, place.getKey() + " at " + place.getValue().key() + ": " + f.temperature
-                    + " C, WMO " + f.weatherCode);
+            Log.i(TAG, place.getKey() + ": WMO " + f.weatherCode);
         }
         if (permitted && here == null) {
             // No fix to ask about, so keep the local weather the app already shows.
