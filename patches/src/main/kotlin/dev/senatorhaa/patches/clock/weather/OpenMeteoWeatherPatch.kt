@@ -25,6 +25,8 @@ val openMeteoWeatherPatch = patch(
         hookWeatherAppCheck()
         hookWeatherState(model)
         hookLegacyLoader(model)
+        addLocationPermission()
+        addWeatherSwitch()
         Logger.getLogger("OpenMeteoWeatherPatch").info("Weather model: $model")
     }
 }

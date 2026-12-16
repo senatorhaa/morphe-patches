@@ -98,6 +98,11 @@ check_weather() {
   for hook in isWeatherAppAvailable weatherState useLegacyLoader; do
     expect_count "weather hook $hook" 1 "invoke-static.*${ext}WeatherHooks;\.$hook:" code
   done
+  expect_count "coarse location permission" 1 '="android\.permission\.ACCESS_COARSE_LOCATION"' manifest
+  local settings_file
+  settings_file=$(grep -A1 -E ' xml/settings$' "$work/resources" | awk '/\(file\)/ {print $3; exit}')
+  "$BUILD_TOOLS/aapt2" dump xmltree --file "$settings_file" "$1" > "$work/settings"
+  expect_count "in-app weather switch" 1 '"unclock_open_meteo_weather"' settings
 }
 
 same_key() {
