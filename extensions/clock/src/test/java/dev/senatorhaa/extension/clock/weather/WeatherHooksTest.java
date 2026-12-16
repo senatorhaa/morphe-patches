@@ -28,6 +28,18 @@ public class WeatherHooksTest {
     }
 
     @Test
+    public void emptyOrBlankKeyUsesOpenMeteo() {
+        for (String key : new String[] {null, "", "   "}) {
+            assertEquals("Open-Meteo.com", WeatherHooks.chooseSource(key).attribution());
+        }
+    }
+
+    @Test
+    public void aKeyUsesOpenWeatherMap() {
+        assertEquals("OpenWeatherMap.org", WeatherHooks.chooseSource("abc123").attribution());
+    }
+
+    @Test
     public void legacyLoaderIsUsedWhileSwitchedOn() {
         assertTrue(WeatherHooks.useLegacyLoader());
     }

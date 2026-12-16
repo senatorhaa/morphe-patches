@@ -7,7 +7,7 @@ import org.junit.Test;
 
 public class ForecastCacheTest {
     private static final long MINUTE = 60_000L;
-    private final Forecast forecast = new Forecast(3.4f, 61, 5.1f, -0.7f, 1765869120L, 1765897380L, 3600);
+    private final Forecast forecast = new Forecast(3.4f, "SCATTERED_SHOWERS", 5.1f, -0.7f, 1765869120L, 1765897380L, 3600);
 
     @Test
     public void keepsAForecastForUnderThirtyMinutes() {

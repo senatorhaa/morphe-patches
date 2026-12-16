@@ -13,7 +13,6 @@ import java.util.Map;
 public final class WeatherHooks {
     static final String TAG = "UnclockWeather";
     static final String CURRENT_LOCATION_ID = "current_location";
-    static final String ATTRIBUTION = "Open-Meteo.com";
     /** WeatherSet states, as WeatherSet.toString names them. */
     static final int STATE_ENABLED = 1;
     static final int STATE_WEATHER_APP_NOT_AVAILABLE = 4;
@@ -21,8 +20,7 @@ public final class WeatherHooks {
     /** Temperature.toString prints unit 1 as FAHRENHEIT and anything else as CELSIUS. */
     static final int UNIT_CELSIUS = 2;
 
-    private static final OpenMeteoWeather WEATHER =
-            new OpenMeteoWeather(OpenMeteoWeather::httpGet, System::currentTimeMillis);
+    private static volatile WeatherSource source;
     private static volatile Context appContext;
 
     private WeatherHooks() {}
@@ -113,8 +111,9 @@ public final class WeatherHooks {
         Coordinate here = permitted ? LocalLocation.lastKnown(context) : null;
         if (here != null) places.put(CURRENT_LOCATION_ID, here);
 
-        Map<String, Forecast> forecasts = WEATHER.fetch(places.values());
-        Object attributions = WeatherBridge.immutableList(new Object[] {ATTRIBUTION});
+        WeatherSource weather = source();
+        Map<String, Forecast> forecasts = weather.fetch(places.values());
+        Object attributions = WeatherBridge.immutableList(new Object[] {weather.attribution()});
         Object now = WeatherBridge.instant(System.currentTimeMillis());
         List<Object> weathers = new ArrayList<>();
         for (Map.Entry<String, Coordinate> place : places.entrySet()) {
@@ -123,14 +122,14 @@ public final class WeatherHooks {
             weathers.add(WeatherBridge.weather(
                     place.getKey(),
                     attributions,
-                    condition(WmoCodes.conditionName(f.weatherCode)),
+                    condition(f.condition),
                     WeatherBridge.temperature(f.temperature, UNIT_CELSIUS),
                     WeatherBridge.temperature(f.high, UNIT_CELSIUS),
                     WeatherBridge.temperature(f.low, UNIT_CELSIUS),
                     time(f.sunriseEpochSeconds, f.utcOffsetSeconds),
                     time(f.sunsetEpochSeconds, f.utcOffsetSeconds),
                     now));
-            Log.i(TAG, place.getKey() + ": WMO " + f.weatherCode);
+            Log.i(TAG, place.getKey() + ": " + f.condition);
         }
         if (permitted && here == null) {
             // No fix to ask about, so keep the local weather the app already shows.
@@ -138,9 +137,27 @@ public final class WeatherHooks {
             Object kept = previous == null ? null : WeatherBridge.previousWeather(previous, CURRENT_LOCATION_ID);
             if (kept != null) weathers.add(kept);
         }
-        Log.i(TAG, "Open-Meteo weather for " + weathers.size() + " of " + places.size() + " places, location "
+        Log.i(TAG, weather.attribution() + " weather for " + weathers.size() + " of " + places.size() + " places, location "
                 + (!permitted ? "not allowed" : here == null ? "unknown" : "found"));
         return WeatherBridge.weatherSet(STATE_ENABLED, weathers, featureState(permitted));
+    }
+
+    /** OpenWeatherMap when the patch got a key, else Open-Meteo. The key is never logged. */
+    private static WeatherSource source() {
+        WeatherSource current = source;
+        if (current == null) {
+            current = chooseSource(WeatherBridge.openWeatherMapKey());
+            source = current;
+        }
+        return current;
+    }
+
+    static WeatherSource chooseSource(String key) {
+        String trimmed = key == null ? "" : key.trim();
+        if (trimmed.isEmpty()) {
+            return new OpenMeteoWeather(OpenMeteoWeather::httpGet, System::currentTimeMillis);
+        }
+        return new OpenWeatherMapWeather(OpenMeteoWeather::httpGet, System::currentTimeMillis, trimmed);
     }
 
     /** Null when the sun does not rise or set; the app then uses the city's own time. */

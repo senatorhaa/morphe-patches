@@ -73,7 +73,7 @@ public class OpenMeteoWeatherTest {
         assertEquals(1, forecasts.size());
         Forecast f = forecasts.get(0);
         assertEquals(3.4f, f.temperature, 0.001f);
-        assertEquals(61, f.weatherCode);
+        assertEquals("SCATTERED_SHOWERS", f.condition);
         assertEquals(5.1f, f.high, 0.001f);
         assertEquals(-0.7f, f.low, 0.001f);
         assertEquals(Long.valueOf(1765869120L), f.sunriseEpochSeconds);

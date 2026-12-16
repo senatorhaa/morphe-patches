@@ -19,7 +19,7 @@ import org.json.JSONObject;
 import org.json.JSONTokener;
 
 /** Current weather, today's high and low, sunrise and sunset from Open-Meteo. */
-public final class OpenMeteoWeather {
+public final class OpenMeteoWeather implements WeatherSource {
     /** Loads a URL and returns the response body. */
     public interface Http {
         String get(String url) throws IOException;
@@ -39,7 +39,13 @@ public final class OpenMeteoWeather {
         this.clock = clock;
     }
 
-    /** Forecasts by Coordinate.key(). Places not in the cache are asked for in one request. */
+    @Override
+    public String attribution() {
+        return "Open-Meteo.com";
+    }
+
+    /** Places not in the cache are asked for in one request. */
+    @Override
     public Map<String, Forecast> fetch(Collection<Coordinate> places) throws IOException, JSONException {
         long now = clock.getAsLong();
         Map<String, Forecast> result = new HashMap<>();
@@ -105,7 +111,7 @@ public final class OpenMeteoWeather {
         JSONObject daily = place.getJSONObject("daily");
         return new Forecast(
                 (float) current.getDouble("temperature_2m"),
-                current.getInt("weather_code"),
+                WmoCodes.conditionName(current.getInt("weather_code")),
                 (float) daily.getJSONArray("temperature_2m_max").getDouble(0),
                 (float) daily.getJSONArray("temperature_2m_min").getDouble(0),
                 // Polar days and nights have no sunrise or sunset.

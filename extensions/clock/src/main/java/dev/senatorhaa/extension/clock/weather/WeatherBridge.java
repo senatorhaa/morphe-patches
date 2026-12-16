@@ -10,6 +10,9 @@ import java.util.Collection;
 public final class WeatherBridge {
     private WeatherBridge() {}
 
+    /** The OpenWeatherMap API key the patch was given. Empty means use Open-Meteo. */
+    public static String openWeatherMapKey() { throw new UnsupportedOperationException("WeatherBridge stub"); }
+
     /** The weather DAO's Context, read from the loader. */
     public static Context context(Object loader) { throw new UnsupportedOperationException("WeatherBridge stub"); }
 

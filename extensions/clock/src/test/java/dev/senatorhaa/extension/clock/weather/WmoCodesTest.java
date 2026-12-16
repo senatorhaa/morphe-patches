@@ -11,7 +11,7 @@ import org.junit.Test;
 
 public class WmoCodesTest {
     /** The 29 names of the Clock 9.3 weather condition enum. */
-    private static final Set<String> CLOCK_CONDITIONS = new HashSet<>(Arrays.asList(
+    static final Set<String> CLOCK_CONDITIONS = new HashSet<>(Arrays.asList(
             "UNAVAILABLE", "BLIZZARD", "BLOWING_SNOW", "CLEAR", "CLOUDY", "DRIZZLE", "FLURRIES",
             "HAZE_FOG_DUST_SMOKE", "HEAVY_RAIN", "HEAVY_SNOW", "ICY", "ISOLATED_SCATTERED_THUNDERSTORMS",
             "ISOLATED_THUNDERSTORMS", "MIXED_RAIN_HAIL_SLEET", "MIXED_RAIN_SNOW", "MOSTLY_CLEAR", "MOSTLY_CLOUDY",
