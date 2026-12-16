@@ -1,6 +1,7 @@
 package dev.senatorhaa.extension.clock.weather;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -29,5 +30,12 @@ public class WeatherHooksTest {
     @Test
     public void legacyLoaderIsUsedWhileSwitchedOn() {
         assertTrue(WeatherHooks.useLegacyLoader());
+    }
+
+    @Test
+    public void unreadableSwitchReadsAsOff() {
+        // With return-default stubs, a Context that gives no device protected storage makes Settings throw.
+        android.content.Context context = new android.content.ContextWrapper(null);
+        assertFalse(WeatherHooks.enabled(context));
     }
 }

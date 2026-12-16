@@ -37,11 +37,11 @@ public final class WeatherHooks {
             Log.e(TAG, "No Context in the weather loader", t);
             return null;
         }
-        if (!Settings.isEnabled(context)) {
-            Log.i(TAG, "Open-Meteo weather is switched off");
-            return null;
-        }
         try {
+            if (!enabled(context)) {
+                Log.i(TAG, "Open-Meteo weather is switched off");
+                return null;
+            }
             return load(context, loader);
         } catch (Throwable t) {
             Log.w(TAG, "Open-Meteo weather failed, keeping the previous weather", t);
@@ -60,13 +60,13 @@ public final class WeatherHooks {
     /** Replaces the check that Google Weather is installed. True keeps weather on; false runs the stock check. */
     public static boolean isWeatherAppAvailable(Context context) {
         remember(context);
-        return Settings.isEnabled(context);
+        return enabled(context);
     }
 
     /** Turns "no Weather app" and "Weather app too old" into ENABLED. Other states stay. */
     public static int weatherState(int state) {
         if ((state == STATE_WEATHER_APP_NOT_AVAILABLE || state == STATE_WEATHER_APP_TOO_OLD)
-                && Settings.isEnabled(appContext)) {
+                && enabled(appContext)) {
             Log.i(TAG, "Weather state " + state + " -> " + STATE_ENABLED);
             return STATE_ENABLED;
         }
@@ -76,7 +76,17 @@ public final class WeatherHooks {
 
     /** True makes the app use the loader the patch hooks, never the newer Google Weather API. */
     public static boolean useLegacyLoader() {
-        return Settings.isEnabled(appContext);
+        return enabled(appContext);
+    }
+
+    /** The in-app switch. A failure reads as off, so the hooks keep the stock behavior and never throw into it. */
+    static boolean enabled(Context context) {
+        try {
+            return Settings.isEnabled(context);
+        } catch (Throwable t) {
+            Log.w(TAG, "Cannot read the weather switch", t);
+            return false;
+        }
     }
 
     static void remember(Context context) {
@@ -86,7 +96,7 @@ public final class WeatherHooks {
     /** Replaces the intent to Google Weather's opt-in screen. Null keeps the stock intent. */
     public static Intent optInIntent(String source) {
         Context context = appContext;
-        if (context == null || !Settings.isEnabled(context)) return null;
+        if (context == null || !enabled(context)) return null;
         Log.i(TAG, "Weather opt-in tap from " + source + ", asking for the location");
         return new Intent().setClassName(context.getPackageName(), LocationPermissionActivity.class.getName());
     }
