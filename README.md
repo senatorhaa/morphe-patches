@@ -40,16 +40,18 @@ The approach is based on [liongalahad/pixel-watch-alarm-sync](https://github.com
 
 You do not need microG-RE for the world clock city search. **Fix online city search** handles that on its own.
 
-### Weather (Open-Meteo)
+### Weather (Open-Meteo or OpenWeatherMap)
 
 Google Weather only answers the stock Clock, so the renamed app shows no weather. **Open-Meteo weather** gets it from [Open-Meteo](https://open-meteo.com) instead and shows it in the same places: the local weather on the Clock tab and the weather of each city in the world clock.
 
+- The source is Open-Meteo by default and needs no key. To use [OpenWeatherMap](https://openweathermap.org) instead, set the patch option **OpenWeatherMap API key** to a key from a free account (in the CLI: `-O openWeatherMapKey=YOUR_KEY`). The key goes into the patched app, so anyone with the APK can read it. New keys can take a couple of hours to start working.
+- With a key, each place costs two requests (current weather and the 3-hour forecast, from which the high and low of the local day are taken). The app asks for at most 25 places per load and caches each for 30 minutes, which stays under the free plan's 60 calls a minute.
 - Leave the patch out to get an app without any weather code. With the patch, turn weather off under Settings > Clock > Weather from Open-Meteo. The app reads the setting when it starts, so close and reopen it after a change.
 - City weather needs no permission. For the local weather, tap the weather line on the Clock tab and allow the approximate location. The app uses the last location Android already knows and never asks for a new fix.
-- The app sends Open-Meteo the coordinates of your cities and, with the permission, your approximate location, rounded to about 1 km, plus what any HTTPS request carries, such as your IP address. It sends no key and no account or device ID.
+- The app sends the source (Open-Meteo, or OpenWeatherMap with a key) the coordinates of your cities and, with the permission, your approximate location, rounded to about 1 km, plus what any HTTPS request carries, such as your IP address. It sends no account or device ID. With OpenWeatherMap it also sends your key.
 - Data is cached for 30 minutes. Without a network the app keeps the last weather it had.
-- Weather data by Open-Meteo.com, under CC BY 4.0.
-- To check that it works, run `adb logcat -s UnclockWeather`. Each load logs a line like `Open-Meteo weather for 3 of 3 places`.
+- Weather data by Open-Meteo.com, under CC BY 4.0, or by OpenWeatherMap.org with a key.
+- To check that it works, run `adb logcat -s UnclockWeather`. Each load logs a line like `Open-Meteo.com weather for 3 of 3 places`. The key is never logged.
 
 ### Telemetry
 
