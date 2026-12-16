@@ -55,7 +55,7 @@ Google Weather only answers the stock Clock, so the renamed app shows no weather
 
 **Remove telemetry** turns off what the phone Clock logs for Google:
 
-- Usage events, such as alarm, timer and settings actions, are dropped before they are built.
+- Usage events, such as alarm, timer and settings actions, are dropped before a log is built.
 - Primes, Google's performance library, does not start, so it records no startup, memory, battery, jank, crash or app exit metrics.
 - Any Clearcut log that still comes from a bundled library, such as the push notification client, ends without reaching Play services.
 
