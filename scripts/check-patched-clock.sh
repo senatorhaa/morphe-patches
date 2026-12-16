@@ -5,6 +5,7 @@
 #   scripts/check-patched-clock.sh phone PATCHED_PHONE.apk
 #   scripts/check-patched-clock.sh watch PATCHED_WATCH.apk
 #   scripts/check-patched-clock.sh weather PATCHED_PHONE.apk
+#   scripts/check-patched-clock.sh telemetry PATCHED_PHONE.apk
 #   scripts/check-patched-clock.sh same-key PATCHED_PHONE.apk PATCHED_WATCH.apk
 #
 # Needs java and the Android SDK build-tools (aapt2, dexdump, lib/apksigner.jar).
@@ -107,6 +108,49 @@ check_weather() {
   expect_count "location permission activity" 1 '="dev\.senatorhaa\.extension\.clock\.weather\.LocationPermissionActivity"' manifest
 }
 
+# method_headers REGEX: the dexdump header ("cls.name:sig") of each method with an instruction matching REGEX.
+# REGEX goes through awk -v, which eats backslashes, so use bracket expressions instead.
+method_headers() {
+  LC_ALL=C awk -v re="$1" '/\|\[[0-9a-f]+\] / {h = substr($0, index($0, "] ") + 2)} h && $0 ~ re {print h; h = ""}' "$work/code"
+}
+
+# first_insns: writes "header<TAB>first instruction" for every method to $work/first.
+first_insns() {
+  LC_ALL=C awk '/\|\[[0-9a-f]+\] / {h = substr($0, index($0, "] ") + 2)}
+    h && /\|0000: / {sub(/.*\|0000: /, ""); print h "\t" $0; h = ""}' "$work/code" > "$work/first"
+}
+
+first_insn() { LC_ALL=C awk -F'\t' -v h="$1" '$1 == h {print $2; exit}' "$work/first"; }
+
+# The obfuscated names change per build, so the hooked methods are found the way the patch finds them.
+check_telemetry() {
+  read_apk "$1"
+  first_insns
+  local funnel tracker cls crash install name super caller
+  funnel=$(method_headers 'const-string.*"resolveComplianceData should not be invoked more than once per log[.]"')
+  expect "Clearcut funnel found" 1 "$(printf '%s' "$funnel" | grep -c .)"
+  expect "Clearcut funnel returns success" 1 \
+    "$(first_insn "$funnel" | grep -c '^sget-object v0, Lcom/google/android/gms/common/api/Status;')"
+
+  tracker=$(method_headers 'const-string.*"usageReportingClient"')
+  cls=${tracker%%.<init>:*}
+  expect "event tracker found" 1 "$(printf '%s' "$tracker" | grep -c '[.]<init>:')"
+  expect "event sink returns at once" 1 "$(LC_ALL=C awk -F'\t' -v c="$cls." '$2 == "return-void" &&
+    index($1, c) == 1 && substr($1, length(c) + 1) ~ /^[^.:]+:[(]L[^;]*;[)]V$/' "$work/first" | grep -c .)"
+
+  crash=$(method_headers 'const-string.*"failed to write counter to disk[.]"' | head -1)
+  cls=${crash%%:*}
+  cls=${cls%.*}
+  install=$(method_headers 'Ljava/lang/Thread;[.]setDefaultUncaughtExceptionHandler' | grep -F "$cls." | head -1)
+  name=${install#"$cls."}
+  name=${name%%:*}
+  super=$(grep -A2 -F "Class descriptor  : 'L${cls//.//};'" "$work/code" | LC_ALL=C awk -F"'" '/Superclass/ {print $2}')
+  # The Primes startup listener calls the crash handler install through the abstract base class.
+  caller=$(method_headers "invoke-[a-z]+ [{]v[0-9]+[}], (L${cls//.//};|$super)[.]$name:[(][)]V")
+  expect "Primes start found" 1 "$(printf '%s' "$caller" | grep -c .)"
+  expect "Primes start returns at once" "return-void" "$(first_insn "$caller")"
+}
+
 same_key() {
   local phone watch
   apksigner verify --print-certs "$1" > "$work/phone-certs" 2>&1 || true
@@ -123,7 +167,8 @@ case "${1:-}" in
   phone) check_phone "$2" ;;
   watch) check_watch "$2" ;;
   weather) check_weather "$2" ;;
+  telemetry) check_telemetry "$2" ;;
   same-key) same_key "$2" "$3" ;;
-  *) sed -n '2,11p' "$0"; exit 2 ;;
+  *) sed -n '2,12p' "$0"; exit 2 ;;
 esac
 exit "$failed"
