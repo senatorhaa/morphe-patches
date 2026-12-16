@@ -2,6 +2,7 @@ package dev.senatorhaa.extension.clock.weather;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -75,8 +76,8 @@ public class OpenMeteoWeatherTest {
         assertEquals(61, f.weatherCode);
         assertEquals(5.1f, f.high, 0.001f);
         assertEquals(-0.7f, f.low, 0.001f);
-        assertEquals(1765869120L, f.sunriseEpochSeconds);
-        assertEquals(1765897380L, f.sunsetEpochSeconds);
+        assertEquals(Long.valueOf(1765869120L), f.sunriseEpochSeconds);
+        assertEquals(Long.valueOf(1765897380L), f.sunsetEpochSeconds);
         assertEquals(3600, f.utcOffsetSeconds);
     }
 
@@ -90,9 +91,12 @@ public class OpenMeteoWeatherTest {
     }
 
     @Test
-    public void missingSunriseIsZero() throws Exception {
-        String polar = BERLIN.replace("\"sunrise\":[1765869120]", "\"sunrise\":[null]");
-        assertEquals(0L, OpenMeteoWeather.parse(polar).get(0).sunriseEpochSeconds);
+    public void missingSunriseAndSunsetAreNull() throws Exception {
+        String polar = BERLIN.replace("\"sunrise\":[1765869120]", "\"sunrise\":[null]")
+                .replace("\"sunset\":[1765897380]", "\"sunset\":[]");
+        Forecast f = OpenMeteoWeather.parse(polar).get(0);
+        assertNull(f.sunriseEpochSeconds);
+        assertNull(f.sunsetEpochSeconds);
     }
 
     @Test

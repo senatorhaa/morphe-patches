@@ -131,8 +131,8 @@ public final class WeatherHooks {
                     WeatherBridge.temperature(f.temperature, UNIT_CELSIUS),
                     WeatherBridge.temperature(f.high, UNIT_CELSIUS),
                     WeatherBridge.temperature(f.low, UNIT_CELSIUS),
-                    WeatherBridge.zonedDateTime(f.sunriseEpochSeconds * 1000L, f.utcOffsetSeconds),
-                    WeatherBridge.zonedDateTime(f.sunsetEpochSeconds * 1000L, f.utcOffsetSeconds),
+                    time(f.sunriseEpochSeconds, f.utcOffsetSeconds),
+                    time(f.sunsetEpochSeconds, f.utcOffsetSeconds),
                     now));
             Log.i(TAG, place.getKey() + " at " + place.getValue().key() + ": " + f.temperature
                     + " C, WMO " + f.weatherCode);
@@ -140,6 +140,11 @@ public final class WeatherHooks {
         Log.i(TAG, "Open-Meteo weather for " + weathers.size() + " of " + places.size() + " places, location "
                 + (!permitted ? "not allowed" : here == null ? "unknown" : "found"));
         return WeatherBridge.weatherSet(STATE_ENABLED, weathers, featureState(permitted));
+    }
+
+    /** Null when the sun does not rise or set; the app then uses the city's own time. */
+    private static Object time(Long epochSeconds, int utcOffsetSeconds) {
+        return epochSeconds == null ? null : WeatherBridge.zonedDateTime(epochSeconds * 1000L, utcOffsetSeconds);
     }
 
     private static Object condition(String name) {

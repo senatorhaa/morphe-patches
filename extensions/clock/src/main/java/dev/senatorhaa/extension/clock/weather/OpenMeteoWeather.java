@@ -108,9 +108,13 @@ public final class OpenMeteoWeather {
                 (float) daily.getJSONArray("temperature_2m_max").getDouble(0),
                 (float) daily.getJSONArray("temperature_2m_min").getDouble(0),
                 // Polar days and nights have no sunrise or sunset.
-                daily.getJSONArray("sunrise").optLong(0, 0L),
-                daily.getJSONArray("sunset").optLong(0, 0L),
+                optionalTime(daily.getJSONArray("sunrise")),
+                optionalTime(daily.getJSONArray("sunset")),
                 place.getInt("utc_offset_seconds"));
+    }
+
+    private static Long optionalTime(JSONArray values) throws JSONException {
+        return values.isNull(0) ? null : values.getLong(0);
     }
 
     public static String httpGet(String url) throws IOException {
