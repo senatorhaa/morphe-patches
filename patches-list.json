@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.2.0-dev.9",
+  "version": "1.2.0-dev.10",
   "patches": [
     {
       "name": "Add microG-RE support",
@@ -178,7 +178,51 @@
     },
     {
       "name": "Open-Meteo weather",
-      "description": "Shows weather from Open-Meteo.com in the Clock tab and the world clock. Google Weather only answers the stock Clock, so the renamed app shows no weather without this. Adds a switch in the app's settings and asks for the approximate location for the local weather.",
+      "description": "Shows weather in the Clock tab and the world clock, from Open-Meteo.com or, with an API key, from OpenWeatherMap.org. Google Weather only answers the stock Clock, so the renamed app shows no weather without this. Adds a switch in the app's settings and asks for the approximate location for the local weather.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.deskclock",
+          "name": "Clock",
+          "description": "Google Clock for phones.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFFFFF",
+          "signatures": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.3 (1033234942)",
+              "versionCodes": {
+                "ARM64_V8A": 76133281,
+                "ARMEABI_V7A": 76133281,
+                "X86_64": 76133281,
+                "X86": 76133281
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "openWeatherMapKey",
+          "title": "OpenWeatherMap API key",
+          "description": "Leave empty to use Open-Meteo, which needs no key. With a key from openweathermap.org, the patch uses OpenWeatherMap instead. The key is stored in the patched app.",
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Remove telemetry",
+      "description": "Stops the app from recording usage events and Primes performance metrics (startup, memory, battery, crashes) and from sending any Clearcut logs to Google through Play services.",
       "default": true,
       "category": null,
       "compatiblePackages": [

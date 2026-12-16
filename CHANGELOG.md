@@ -1,3 +1,15 @@
+## [1.2.0-dev.10](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.9...v1.2.0-dev.10) (2026-12-16)
+
+### ✨ New Features
+
+* add an OpenWeatherMap weather source to the extension ([25af60d](https://github.com/senatorhaa/morphe-patches/commit/25af60d2cac472e3fe961be2b22dfd03884e85d1))
+* add an openWeatherMapKey option to the weather patch ([fc9298e](https://github.com/senatorhaa/morphe-patches/commit/fc9298eb4a700ba4978511fd0f76319fa5deaf79))
+* add the Remove telemetry patch for the phone Clock ([d3cd743](https://github.com/senatorhaa/morphe-patches/commit/d3cd743006e1ab37ff137a797c4939639f930a99))
+
+### 🐛 Bug Fixes
+
+* fail on ambiguous telemetry hook lookups instead of guessing ([37f7959](https://github.com/senatorhaa/morphe-patches/commit/37f79597d19c1cf2f0037c6e83689994b8cffdf6))
+
 ## [1.2.0-dev.9](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.8...v1.2.0-dev.9) (2026-12-16)
 
 ### ✨ New Features
