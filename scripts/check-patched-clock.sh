@@ -93,6 +93,7 @@ check_weather() {
   read_apk "$1"
   local ext='Ldev/senatorhaa/extension/clock/weather/'
   expect_count "weather extension merged" 1 "Class descriptor  : '${ext}WmoCodes;'" code
+  expect_count "weather bridge written" 0 'WeatherBridge stub' code
 }
 
 same_key() {

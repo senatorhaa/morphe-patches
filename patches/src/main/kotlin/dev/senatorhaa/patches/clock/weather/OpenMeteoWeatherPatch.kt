@@ -1,9 +1,8 @@
 package dev.senatorhaa.patches.clock.weather
 
-import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.patch
 import dev.senatorhaa.patches.shared.Constants.COMPATIBILITY_CLOCK_PHONE
+import java.util.logging.Logger
 
 internal const val EXTENSION_PACKAGE = "Ldev/senatorhaa/extension/clock/weather/"
 internal const val HOOKS = "${EXTENSION_PACKAGE}WeatherHooks;"
@@ -20,8 +19,8 @@ val openMeteoWeatherPatch = patch(
     extendWith("extensions/clock.mpe")
 
     execute {
-        if (classDefByOrNull("${EXTENSION_PACKAGE}WmoCodes;") == null) {
-            throw PatchException("The clock extension was not merged")
-        }
+        val model = findWeatherModel()
+        writeWeatherBridge(model)
+        Logger.getLogger("OpenMeteoWeatherPatch").info("Weather model: $model")
     }
 }
