@@ -1,3 +1,13 @@
+## [1.2.0-dev.11](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.10...v1.2.0-dev.11) (2026-12-16)
+
+### ✨ New Features
+
+* remove telemetry from the Wear OS Clock ([3f1a76e](https://github.com/senatorhaa/morphe-patches/commit/3f1a76e870fc8ee5dc9c38394d71664a6d651e82))
+
+### 🐛 Bug Fixes
+
+* build the watch APK with Remove telemetry ([231335e](https://github.com/senatorhaa/morphe-patches/commit/231335eb85d01ac5e7bae35b43545d11e99a8e6b))
+
 ## [1.2.0-dev.10](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.9...v1.2.0-dev.10) (2026-12-16)
 
 ### ✨ New Features
