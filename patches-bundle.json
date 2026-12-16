@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-16T10:22:13",
-  "description": "## [1.2.0-dev.10](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.9...v1.2.0-dev.10) (2026-12-16)\n\n### ✨ New Features\n\n* add an OpenWeatherMap weather source to the extension ([25af60d](https://github.com/senatorhaa/morphe-patches/commit/25af60d2cac472e3fe961be2b22dfd03884e85d1))\n* add an openWeatherMapKey option to the weather patch ([fc9298e](https://github.com/senatorhaa/morphe-patches/commit/fc9298eb4a700ba4978511fd0f76319fa5deaf79))\n* add the Remove telemetry patch for the phone Clock ([d3cd743](https://github.com/senatorhaa/morphe-patches/commit/d3cd743006e1ab37ff137a797c4939639f930a99))\n\n### 🐛 Bug Fixes\n\n* fail on ambiguous telemetry hook lookups instead of guessing ([37f7959](https://github.com/senatorhaa/morphe-patches/commit/37f79597d19c1cf2f0037c6e83689994b8cffdf6))",
-  "download_url": "https://github.com/senatorhaa/morphe-patches/releases/download/v1.2.0-dev.10/patches-1.2.0-dev.10.mpp",
+  "created_at": "2026-12-16T10:58:21",
+  "description": "## [1.2.0-dev.11](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.10...v1.2.0-dev.11) (2026-12-16)\n\n### ✨ New Features\n\n* remove telemetry from the Wear OS Clock ([3f1a76e](https://github.com/senatorhaa/morphe-patches/commit/3f1a76e870fc8ee5dc9c38394d71664a6d651e82))\n\n### 🐛 Bug Fixes\n\n* build the watch APK with Remove telemetry ([231335e](https://github.com/senatorhaa/morphe-patches/commit/231335eb85d01ac5e7bae35b43545d11e99a8e6b))",
+  "download_url": "https://github.com/senatorhaa/morphe-patches/releases/download/v1.2.0-dev.11/patches-1.2.0-dev.11.mpp",
   "signature_download_url": "",
-  "version": "1.2.0-dev.10"
+  "version": "1.2.0-dev.11"
 }
