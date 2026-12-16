@@ -103,6 +103,8 @@ check_weather() {
   settings_file=$(grep -A1 -E ' xml/settings$' "$work/resources" | awk '/\(file\)/ {print $3; exit}')
   "$BUILD_TOOLS/aapt2" dump xmltree --file "$settings_file" "$1" > "$work/settings"
   expect_count "in-app weather switch" 1 '"unclock_open_meteo_weather"' settings
+  expect_count "weather hook optInIntent" 1 "invoke-static.*${ext}WeatherHooks;\.optInIntent:" code
+  expect_count "location permission activity" 1 '="dev\.senatorhaa\.extension\.clock\.weather\.LocationPermissionActivity"' manifest
 }
 
 same_key() {

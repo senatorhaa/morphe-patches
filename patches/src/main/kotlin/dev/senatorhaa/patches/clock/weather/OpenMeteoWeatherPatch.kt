@@ -25,7 +25,9 @@ val openMeteoWeatherPatch = patch(
         hookWeatherAppCheck()
         hookWeatherState(model)
         hookLegacyLoader(model)
+        hookOptInIntent()
         addLocationPermission()
+        addPermissionActivity()
         addWeatherSwitch()
         Logger.getLogger("OpenMeteoWeatherPatch").info("Weather model: $model")
     }

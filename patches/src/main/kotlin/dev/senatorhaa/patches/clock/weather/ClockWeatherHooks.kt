@@ -96,3 +96,18 @@ internal fun hookLegacyLoader(model: WeatherModel) {
         ExternalLabel("legacy", method.getInstruction(legacyStart)),
     )
 }
+
+/** The weather promo and error taps open the location request instead of Google Weather. */
+internal fun hookOptInIntent() {
+    val method = WeatherOptInIntentFingerprint.method
+    method.addInstructionsWithLabels(
+        0,
+        """
+            invoke-static/range { p0 .. p0 }, $HOOKS->optInIntent(Ljava/lang/String;)Landroid/content/Intent;
+            move-result-object v0
+            if-eqz v0, :stock
+            return-object v0
+        """,
+        ExternalLabel("stock", method.getInstruction(0)),
+    )
+}

@@ -1,6 +1,7 @@
 package dev.senatorhaa.extension.clock.weather;
 
 import android.content.Context;
+import android.content.Intent;
 import android.util.Log;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -80,6 +81,14 @@ public final class WeatherHooks {
 
     static void remember(Context context) {
         if (context != null && appContext == null) appContext = context.getApplicationContext();
+    }
+
+    /** Replaces the intent to Google Weather's opt-in screen. Null keeps the stock intent. */
+    public static Intent optInIntent(String source) {
+        Context context = appContext;
+        if (context == null || !Settings.isEnabled(context)) return null;
+        Log.i(TAG, "Weather opt-in tap from " + source + ", asking for the location");
+        return new Intent().setClassName(context.getPackageName(), LocationPermissionActivity.class.getName());
     }
 
     static Context appContext() {

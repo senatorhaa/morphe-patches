@@ -35,3 +35,20 @@ internal fun addWeatherSwitch() {
         }
     }
 }
+
+internal const val PERMISSION_ACTIVITY = "dev.senatorhaa.extension.clock.weather.LocationPermissionActivity"
+
+/** The extension's permission activity. Extensions ship code only, so the patch declares it. */
+internal fun addPermissionActivity() {
+    resourceXml("AndroidManifest.xml").use { manifest ->
+        val application = manifest.elements("application").firstOrNull()
+            ?: throw PatchException("No application element in the manifest")
+        application.appendChild("activity") {
+            setAttribute("android:name", PERMISSION_ACTIVITY)
+            setAttribute("android:exported", "false")
+            setAttribute("android:excludeFromRecents", "true")
+            setAttribute("android:noHistory", "true")
+            setAttribute("android:theme", "@android:style/Theme.Translucent.NoTitleBar")
+        }
+    }
+}
