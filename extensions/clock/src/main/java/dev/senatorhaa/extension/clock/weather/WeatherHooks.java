@@ -137,6 +137,12 @@ public final class WeatherHooks {
             Log.i(TAG, place.getKey() + " at " + place.getValue().key() + ": " + f.temperature
                     + " C, WMO " + f.weatherCode);
         }
+        if (permitted && here == null) {
+            // No fix to ask about, so keep the local weather the app already shows.
+            Object previous = WeatherBridge.previousSet(loader);
+            Object kept = previous == null ? null : WeatherBridge.previousWeather(previous, CURRENT_LOCATION_ID);
+            if (kept != null) weathers.add(kept);
+        }
         Log.i(TAG, "Open-Meteo weather for " + weathers.size() + " of " + places.size() + " places, location "
                 + (!permitted ? "not allowed" : here == null ? "unknown" : "found"));
         return WeatherBridge.weatherSet(STATE_ENABLED, weathers, featureState(permitted));

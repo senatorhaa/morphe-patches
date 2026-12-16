@@ -28,6 +28,7 @@ internal data class WeatherModel(
     val contextField: String,
     val citiesField: String,
     val previousSetField: String,
+    val weatherByIdMethod: String,
     val cityClass: String,
     val cityIdField: String,
     val cityCoordinatesField: String,
@@ -106,6 +107,10 @@ internal fun findWeatherModel(): WeatherModel {
         ?: listCandidates.singleOrNull { AccessFlags.VARARGS.isSet(it.accessFlags) }
         ?: throw PatchException("No single ImmutableList(Object[]) factory in $listClass: ${listCandidates.map { it.name }}")
 
+    val weatherById = set.methods.singleOrNull {
+        !isStatic(it.accessFlags) && it.returnType == weather.type && it.parameterList() == listOf("Ljava/lang/String;")
+    } ?: throw PatchException("No single weather-by-id method (String) in ${set.type}")
+
     val city = CityToStringFingerprint.originalClassDef
     val cityId = CityToStringFingerprint.originalMethod.implementation!!.instructions
         .filter { it.opcode == Opcode.IGET_OBJECT }
@@ -139,6 +144,7 @@ internal fun findWeatherModel(): WeatherModel {
         contextField = contextField.smali(),
         citiesField = loaderField(listClass).smali(),
         previousSetField = loaderField(set.type).smali(),
+        weatherByIdMethod = weatherById.smali(),
         cityClass = city.type,
         cityIdField = cityId.smali(),
         cityCoordinatesField = coordinatesField.smali(),
@@ -173,6 +179,12 @@ internal fun writeWeatherBridge(m: WeatherModel) {
         "previousSet" to """
             check-cast p0, ${m.loaderClass}
             iget-object v0, p0, ${m.previousSetField}
+            return-object v0
+        """,
+        "previousWeather" to """
+            check-cast p0, ${m.setClass}
+            invoke-virtual {p0, p1}, ${m.weatherByIdMethod}
+            move-result-object v0
             return-object v0
         """,
         "cities" to """

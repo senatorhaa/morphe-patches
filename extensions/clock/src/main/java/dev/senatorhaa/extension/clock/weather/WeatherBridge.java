@@ -16,6 +16,9 @@ public final class WeatherBridge {
     /** The weather set the app had before this load, or null. */
     public static Object previousSet(Object loader) { throw new UnsupportedOperationException("WeatherBridge stub"); }
 
+    /** The weather with this id in a weather set from previousSet, or null. */
+    public static Object previousWeather(Object weatherSet, String id) { throw new UnsupportedOperationException("WeatherBridge stub"); }
+
     /** The cities the loader asks weather for. */
     public static Collection<?> cities(Object loader) { throw new UnsupportedOperationException("WeatherBridge stub"); }
 
