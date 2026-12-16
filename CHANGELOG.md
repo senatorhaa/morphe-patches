@@ -1,3 +1,26 @@
+## [1.2.0-dev.7](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.6...v1.2.0-dev.7) (2026-12-16)
+
+### ✨ New Features
+
+* add the clock extension module with WMO condition mapping ([c9fc6e3](https://github.com/senatorhaa/morphe-patches/commit/c9fc6e3b31fa2b967c7bb622014f6af4f18fd085))
+* add the location permission and an in-app weather switch ([4838340](https://github.com/senatorhaa/morphe-patches/commit/4838340f21aba768e6f02243b11a57295e90816e))
+* add the Open-Meteo weather patch that merges the extension ([d97ea91](https://github.com/senatorhaa/morphe-patches/commit/d97ea91bc43ae5fc44cca67b9c83a6e60681ae90))
+* ask for the location from the weather opt-in tap ([5e96354](https://github.com/senatorhaa/morphe-patches/commit/5e963544e4474d15269d0b7ce938d4691ac77b75))
+* fetch and cache Open-Meteo forecasts in the clock extension ([96cefc7](https://github.com/senatorhaa/morphe-patches/commit/96cefc77745d6d5566415f9fe215538686f7f6af))
+* generate the weather bridge from the Clock's model classes ([00c2c22](https://github.com/senatorhaa/morphe-patches/commit/00c2c225bb1a87a8aab5f8eae7b81e0be58ae824))
+* keep Clock weather enabled without Google Weather ([f926abd](https://github.com/senatorhaa/morphe-patches/commit/f926abd5b1544110ac318d53e7bac2759478d998))
+* load Clock weather from Open-Meteo ([00b05da](https://github.com/senatorhaa/morphe-patches/commit/00b05da921b119d144d31655cd5198470588b96f))
+
+### 🐛 Bug Fixes
+
+* do not log coordinates ([1c4d461](https://github.com/senatorhaa/morphe-patches/commit/1c4d4613b4ae0d5a3a56b587acaa1d7310dc7cf0))
+* finish the location request cleanly ([ab9cbec](https://github.com/senatorhaa/morphe-patches/commit/ab9cbec29e01e3f74378ff5b756d93e090874046))
+* keep the previous local weather when no location is known ([1aee511](https://github.com/senatorhaa/morphe-patches/commit/1aee5112ab3db62b1a6f38a25de9d103b94a043b))
+* let lint accept the last-known-location call ([1eba9e7](https://github.com/senatorhaa/morphe-patches/commit/1eba9e787878d0f517ff5a84c32a272c753ab994))
+* pass a missing sunrise or sunset as null ([2a7973d](https://github.com/senatorhaa/morphe-patches/commit/2a7973d56f877a733c1d7d92d517a51ffac9bc93))
+* read the Clock switch from device protected storage only ([69041e7](https://github.com/senatorhaa/morphe-patches/commit/69041e7631aa5d830749f89949b43694a0bb4896))
+* send a generic User-Agent and describe what the app sends ([db5c6e3](https://github.com/senatorhaa/morphe-patches/commit/db5c6e3fa1dfd3ba48b1868e06c7bc2df937e1e1))
+
 ## [1.2.0-dev.6](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.5...v1.2.0-dev.6) (2026-12-16)
 
 ### ✨ New Features
