@@ -1,6 +1,8 @@
 package dev.senatorhaa.extension.clock.weather;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -9,5 +11,23 @@ public class WeatherHooksTest {
     public void loadWeatherFallsBackToStockWhenTheBridgeFails() {
         // Unpatched, every WeatherBridge method throws, like a bridge that does not fit the app.
         assertNull(WeatherHooks.loadWeather(new Object()));
+    }
+
+    @Test
+    public void missingOrOldWeatherAppStatesBecomeEnabled() {
+        assertEquals(WeatherHooks.STATE_ENABLED, WeatherHooks.weatherState(WeatherHooks.STATE_WEATHER_APP_NOT_AVAILABLE));
+        assertEquals(WeatherHooks.STATE_ENABLED, WeatherHooks.weatherState(WeatherHooks.STATE_WEATHER_APP_TOO_OLD));
+    }
+
+    @Test
+    public void otherWeatherStatesStay() {
+        for (int state : new int[] {1, 2, 3, 6}) {
+            assertEquals(state, WeatherHooks.weatherState(state));
+        }
+    }
+
+    @Test
+    public void legacyLoaderIsUsedWhileSwitchedOn() {
+        assertTrue(WeatherHooks.useLegacyLoader());
     }
 }

@@ -56,6 +56,28 @@ public final class WeatherHooks {
         }
     }
 
+    /** Replaces the check that Google Weather is installed. True keeps weather on; false runs the stock check. */
+    public static boolean isWeatherAppAvailable(Context context) {
+        remember(context);
+        return Settings.isEnabled(context);
+    }
+
+    /** Turns "no Weather app" and "Weather app too old" into ENABLED. Other states stay. */
+    public static int weatherState(int state) {
+        if ((state == STATE_WEATHER_APP_NOT_AVAILABLE || state == STATE_WEATHER_APP_TOO_OLD)
+                && Settings.isEnabled(appContext)) {
+            Log.i(TAG, "Weather state " + state + " -> " + STATE_ENABLED);
+            return STATE_ENABLED;
+        }
+        if (state != STATE_ENABLED) Log.i(TAG, "Weather state " + state);
+        return state;
+    }
+
+    /** True makes the app use the loader the patch hooks, never the newer Google Weather API. */
+    public static boolean useLegacyLoader() {
+        return Settings.isEnabled(appContext);
+    }
+
     static void remember(Context context) {
         if (context != null && appContext == null) appContext = context.getApplicationContext();
     }

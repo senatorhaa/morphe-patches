@@ -95,6 +95,9 @@ check_weather() {
   expect_count "weather extension merged" 1 "Class descriptor  : '${ext}WmoCodes;'" code
   expect_count "weather bridge written" 0 'WeatherBridge stub' code
   expect_count "weather hook loadWeather" 1 "invoke-static.*${ext}WeatherHooks;\.loadWeather:" code
+  for hook in isWeatherAppAvailable weatherState useLegacyLoader; do
+    expect_count "weather hook $hook" 1 "invoke-static.*${ext}WeatherHooks;\.$hook:" code
+  done
 }
 
 same_key() {
