@@ -1,0 +1,118 @@
+package dev.senatorhaa.extension.clock.weather;
+
+import android.content.Context;
+import android.util.Log;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Called from the patched Clock. With the in-app switch off, every hook keeps the stock behavior. */
+public final class WeatherHooks {
+    static final String TAG = "UnclockWeather";
+    static final String CURRENT_LOCATION_ID = "current_location";
+    static final String ATTRIBUTION = "Open-Meteo.com";
+    /** WeatherSet states, as WeatherSet.toString names them. */
+    static final int STATE_ENABLED = 1;
+    static final int STATE_WEATHER_APP_NOT_AVAILABLE = 4;
+    static final int STATE_WEATHER_APP_TOO_OLD = 5;
+    /** Temperature.toString prints unit 1 as FAHRENHEIT and anything else as CELSIUS. */
+    static final int UNIT_CELSIUS = 2;
+
+    private static final OpenMeteoWeather WEATHER =
+            new OpenMeteoWeather(OpenMeteoWeather::httpGet, System::currentTimeMillis);
+    private static volatile Context appContext;
+
+    private WeatherHooks() {}
+
+    /** Runs at the start of the weather loader. Returns the weather set to use, or null to run the stock loader. */
+    public static Object loadWeather(Object loader) {
+        Context context;
+        try {
+            context = WeatherBridge.context(loader);
+            remember(context);
+        } catch (Throwable t) {
+            Log.e(TAG, "No Context in the weather loader", t);
+            return null;
+        }
+        if (!Settings.isEnabled(context)) {
+            Log.i(TAG, "Open-Meteo weather is switched off");
+            return null;
+        }
+        try {
+            return load(context, loader);
+        } catch (Throwable t) {
+            Log.w(TAG, "Open-Meteo weather failed, keeping the previous weather", t);
+            try {
+                Object previous = WeatherBridge.previousSet(loader);
+                if (previous != null) return previous;
+                return WeatherBridge.weatherSet(STATE_ENABLED, Collections.emptyList(),
+                        featureState(LocalLocation.isPermitted(context)));
+            } catch (Throwable t2) {
+                Log.e(TAG, "Cannot build an empty weather set", t2);
+                return null;
+            }
+        }
+    }
+
+    static void remember(Context context) {
+        if (context != null && appContext == null) appContext = context.getApplicationContext();
+    }
+
+    static Context appContext() {
+        return appContext;
+    }
+
+    private static Object load(Context context, Object loader) throws Exception {
+        Map<String, Coordinate> places = new LinkedHashMap<>();
+        for (Object city : WeatherBridge.cities(loader)) {
+            double[] coordinates = WeatherBridge.cityCoordinates(city);
+            if (coordinates != null) {
+                places.put(WeatherBridge.cityId(city), new Coordinate(coordinates[0], coordinates[1]));
+            }
+        }
+        boolean permitted = LocalLocation.isPermitted(context);
+        Coordinate here = permitted ? LocalLocation.lastKnown(context) : null;
+        if (here != null) places.put(CURRENT_LOCATION_ID, here);
+
+        Map<String, Forecast> forecasts = WEATHER.fetch(places.values());
+        Object attributions = WeatherBridge.immutableList(new Object[] {ATTRIBUTION});
+        Object now = WeatherBridge.instant(System.currentTimeMillis());
+        List<Object> weathers = new ArrayList<>();
+        for (Map.Entry<String, Coordinate> place : places.entrySet()) {
+            Forecast f = forecasts.get(place.getValue().key());
+            if (f == null) continue;
+            weathers.add(WeatherBridge.weather(
+                    place.getKey(),
+                    attributions,
+                    condition(WmoCodes.conditionName(f.weatherCode)),
+                    WeatherBridge.temperature(f.temperature, UNIT_CELSIUS),
+                    WeatherBridge.temperature(f.high, UNIT_CELSIUS),
+                    WeatherBridge.temperature(f.low, UNIT_CELSIUS),
+                    WeatherBridge.zonedDateTime(f.sunriseEpochSeconds * 1000L, f.utcOffsetSeconds),
+                    WeatherBridge.zonedDateTime(f.sunsetEpochSeconds * 1000L, f.utcOffsetSeconds),
+                    now));
+            Log.i(TAG, place.getKey() + " at " + place.getValue().key() + ": " + f.temperature
+                    + " C, WMO " + f.weatherCode);
+        }
+        Log.i(TAG, "Open-Meteo weather for " + weathers.size() + " of " + places.size() + " places, location "
+                + (!permitted ? "not allowed" : here == null ? "unknown" : "found"));
+        return WeatherBridge.weatherSet(STATE_ENABLED, weathers, featureState(permitted));
+    }
+
+    private static Object condition(String name) {
+        for (Object value : WeatherBridge.conditions()) {
+            if (((Enum<?>) value).name().equals(name)) return value;
+        }
+        throw new IllegalStateException("No weather condition " + name);
+    }
+
+    private static Object featureState(boolean permitted) {
+        String name = permitted ? "REQUIREMENT_MET" : "REQUIREMENT_MISSING_PERMISSION";
+        for (Object value : WeatherBridge.featureStates()) {
+            if (((Enum<?>) value).name().equals(name)) return value;
+        }
+        throw new IllegalStateException("No local weather requirement " + name);
+    }
+}

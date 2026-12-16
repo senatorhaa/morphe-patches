@@ -21,6 +21,7 @@ val openMeteoWeatherPatch = patch(
     execute {
         val model = findWeatherModel()
         writeWeatherBridge(model)
+        hookWeatherLoader()
         Logger.getLogger("OpenMeteoWeatherPatch").info("Weather model: $model")
     }
 }
