@@ -18,6 +18,22 @@ internal object ClearcutEventTrackerFingerprint : Fingerprint(
     filters = listOf(string("clearcutLogger"), string("usageReportingClient")),
 )
 
+/**
+ * Wear OS: a Kotlin lateinit getter of the clearcutEventLogger property. It returns the app's event logger
+ * interface, which turns alarm, timer and sync events into Clearcut counters.
+ */
+internal object WearEventLoggerGetterFingerprint : Fingerprint(
+    returnType = "L",
+    parameters = listOf(),
+    filters = listOf(string("clearcutEventLogger")),
+)
+
+/** Wear OS: the constructor of Primes' PrimesApiImpl, which starts the metric services. */
+internal object WearPrimesApiFingerprint : Fingerprint(
+    name = "<init>",
+    filters = listOf(string("Primes failed to initialize")),
+)
+
 /** Primes' CrashCounter, inlined into the crash metric service. */
 internal object PrimesCrashCounterFingerprint : Fingerprint(
     filters = listOf(
