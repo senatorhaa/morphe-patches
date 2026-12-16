@@ -138,13 +138,14 @@ check_telemetry() {
   expect "event sink returns at once" 1 "$(LC_ALL=C awk -F'\t' -v c="$cls." '$2 == "return-void" &&
     index($1, c) == 1 && substr($1, length(c) + 1) ~ /^[^.:]+:[(]L[^;]*;[)]V$/' "$work/first" | grep -c .)"
 
-  crash=$(method_headers 'const-string.*"failed to write counter to disk[.]"' | head -1)
+  crash=$(method_headers 'const-string.*"failed to write counter to disk[.]"' | sed -n 1p)
+  expect "Primes crash service found" 1 "$(printf '%s' "$crash" | grep -c .)"
   cls=${crash%%:*}
   cls=${cls%.*}
-  install=$(method_headers 'Ljava/lang/Thread;[.]setDefaultUncaughtExceptionHandler' | grep -F "$cls." | head -1)
+  install=$(method_headers 'Ljava/lang/Thread;[.]setDefaultUncaughtExceptionHandler' | grep -F "$cls." | sed -n 1p || true)
   name=${install#"$cls."}
   name=${name%%:*}
-  super=$(grep -A2 -F "Class descriptor  : 'L${cls//.//};'" "$work/code" | LC_ALL=C awk -F"'" '/Superclass/ {print $2}')
+  super=$(grep -A2 -F "Class descriptor  : 'L${cls//.//};'" "$work/code" | LC_ALL=C awk -F"'" '/Superclass/ {print $2}' || true)
   # The Primes startup listener calls the crash handler install through the abstract base class.
   caller=$(method_headers "invoke-[a-z]+ [{]v[0-9]+[}], (L${cls//.//};|$super)[.]$name:[(][)]V")
   expect "Primes start found" 1 "$(printf '%s' "$caller" | grep -c .)"

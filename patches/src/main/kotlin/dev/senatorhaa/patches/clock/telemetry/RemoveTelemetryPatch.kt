@@ -21,13 +21,9 @@ private fun FieldReference.smali() = "$definingClass->$name:$type"
 
 private fun Method.calls() = implementation?.instructions?.mapNotNull { it.getReference<MethodReference>() } ?: emptyList()
 
-private fun Method.parameters() = parameterTypes.map { it.toString() }
 private fun MethodReference.parameters() = parameterTypes.map { it.toString() }
 
-private fun MethodReference.isCallTo(method: Method) =
-    name == method.name && returnType == method.returnType && parameters() == method.parameters()
-
-private fun Method.sameSignature(other: Method) =
+private fun MethodReference.sameSignature(other: MethodReference) =
     name == other.name && returnType == other.returnType && parameters() == other.parameters()
 
 private fun mutableMethod(classDef: ClassDef, method: Method) =
@@ -37,22 +33,23 @@ private fun mutableMethod(classDef: ClassDef, method: Method) =
 private fun skipClearcutLogging() {
     val funnel = ClearcutLogFunnelFingerprint.method
     // The same class answers an empty log-loss batch with Tasks.forResult(Status.RESULT_SUCCESS); reuse that pair.
-    val result = ClearcutLogFunnelFingerprint.originalClassDef.methods.firstNotNullOfOrNull { method ->
-        val instructions = method.implementation?.instructions?.toList() ?: return@firstNotNullOfOrNull null
-        instructions.zipWithNext().firstNotNullOfOrNull { (first, second) ->
+    val pairs = ClearcutLogFunnelFingerprint.originalClassDef.methods.flatMap { method ->
+        val instructions = method.implementation?.instructions?.toList() ?: emptyList()
+        instructions.zipWithNext().mapNotNull { (first, second) ->
             val status = first.takeIf { it.opcode == Opcode.SGET_OBJECT }?.getReference<FieldReference>()
             val forResult = second.takeIf { it.opcode == Opcode.INVOKE_STATIC }?.getReference<MethodReference>()
             if (status?.type == STATUS && forResult?.parameters() == listOf("Ljava/lang/Object;") &&
                 forResult.returnType == funnel.returnType
-            ) status to forResult else null
+            ) status.smali() to forResult.smali() else null
         }
-    } ?: throw PatchException("No Status success result next to the Clearcut log funnel")
-    val (status, forResult) = result
+    }.distinct()
+    val (status, forResult) = pairs.singleOrNull()
+        ?: throw PatchException("Expected one Status result next to the Clearcut log funnel, found $pairs")
     funnel.addInstructions(
         0,
         """
-            sget-object v0, ${status.smali()}
-            invoke-static { v0 }, ${forResult.smali()}
+            sget-object v0, $status
+            invoke-static { v0 }, $forResult
             move-result-object v0
             return-object v0
         """,
@@ -63,12 +60,16 @@ private fun skipClearcutLogging() {
 private fun skipAppEvents() {
     val tracker = ClearcutEventTrackerFingerprint.originalClassDef
     // Each logXxxEvent method builds a proto and hands it to one sink method in the same class.
-    val sinks = tracker.methods.filter { it.returnType == "V" && it.parameters().singleOrNull()?.startsWith("L") == true }
     val callers = tracker.methods.flatMap { it.calls() }.filter { it.definingClass == tracker.type }
-    val sink = sinks.maxByOrNull { sink -> callers.count { it.isCallTo(sink) } }
-        ?: throw PatchException("No event sink in ${tracker.type}")
-    val calls = callers.count { it.isCallTo(sink) }
-    if (calls < 10) throw PatchException("Event sink ${tracker.type}->${sink.name} has only $calls callers")
+    val sinks = tracker.methods
+        .filter { it.name != "<init>" && it.implementation != null && it.returnType == "V" }
+        .filter { it.parameters().singleOrNull()?.startsWith("L") == true }
+        .map { sink -> sink to callers.count { it.sameSignature(sink) } }
+        .sortedByDescending { it.second }
+    val (sink, calls) = sinks.firstOrNull() ?: throw PatchException("No event sink in ${tracker.type}")
+    if (calls < 10 || calls == sinks.getOrNull(1)?.second) {
+        throw PatchException("No clear event sink in ${tracker.type}: ${sinks.take(2).map { it.first.name to it.second }}")
+    }
     mutableMethod(tracker, sink).addInstructions(0, "return-void")
 }
 
@@ -84,7 +85,7 @@ private fun skipPrimesStart(): String {
     val starts = mutableListOf<Pair<ClassDef, Method>>()
     classDefForEach { classDef ->
         classDef.methods.forEach { method ->
-            val callsInstall = method.calls().any { it.definingClass in installTypes && it.isCallTo(install) }
+            val callsInstall = method.calls().any { it.definingClass in installTypes && it.sameSignature(install) }
             if (callsInstall) starts += classDef to method
         }
     }
