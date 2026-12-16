@@ -47,7 +47,6 @@ internal fun addPermissionActivity() {
             setAttribute("android:name", PERMISSION_ACTIVITY)
             setAttribute("android:exported", "false")
             setAttribute("android:excludeFromRecents", "true")
-            setAttribute("android:noHistory", "true")
             setAttribute("android:theme", "@android:style/Theme.Translucent.NoTitleBar")
         }
     }

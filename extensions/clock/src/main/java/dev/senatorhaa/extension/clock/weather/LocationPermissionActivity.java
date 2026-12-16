@@ -17,6 +17,7 @@ public final class LocationPermissionActivity extends Activity {
         super.onCreate(savedInstanceState);
         if (LocalLocation.isPermitted(this)) {
             refreshWeather();
+            setResult(RESULT_OK);
             finish();
             return;
         }
@@ -27,7 +28,8 @@ public final class LocationPermissionActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         if (LocalLocation.isPermitted(this)) {
             refreshWeather();
-        } else if (!shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION)) {
+            setResult(RESULT_OK);
+        } else if (grantResults.length > 0 && !shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION)) {
             // Android no longer shows the dialog, so open the app's system settings.
             startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     Uri.fromParts("package", getPackageName(), null)));
