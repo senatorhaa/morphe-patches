@@ -1,3 +1,9 @@
+## [1.2.0-dev.6](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.5...v1.2.0-dev.6) (2026-12-16)
+
+### ✨ New Features
+
+* rename the patched Clock package to dev.senatorhaa.unclock ([ef04913](https://github.com/senatorhaa/morphe-patches/commit/ef04913caf76af5dbca3f86cf820c09fec2389a0))
+
 ## [1.2.0-dev.5](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.4...v1.2.0-dev.5) (2026-12-15)
 
 ### ✨ New Features
