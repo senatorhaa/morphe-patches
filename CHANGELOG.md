@@ -1,3 +1,9 @@
+## [1.2.0-dev.9](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.8...v1.2.0-dev.9) (2026-12-16)
+
+### ✨ New Features
+
+* add a package name option to Change package name ([acb58a0](https://github.com/senatorhaa/morphe-patches/commit/acb58a0a3d0369cac00104862073b8c96b920aaa))
+
 ## [1.2.0-dev.8](https://github.com/senatorhaa/morphe-patches/compare/v1.2.0-dev.7...v1.2.0-dev.8) (2026-12-16)
 
 ### ✨ New Features
